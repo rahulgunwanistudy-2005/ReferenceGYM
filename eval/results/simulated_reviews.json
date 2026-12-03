@@ -1,0 +1,21 @@
+{
+  "generated": "2026-12-03",
+  "what": "Whole simulated reviews graded by the local matcher alone, with no AI judge. Wordings were held out of training. Comments are synthetic.",
+  "reviews": 408,
+  "flaw_verdicts": 1860,
+  "decided_without_llm": 0.874,
+  "accuracy_when_decided": 0.973,
+  "missed_flaws_credited_as_caught": 9,
+  "caught_flaws_graded_missed": 30,
+  "counts_truth_then_grade": {
+    "caught → abstained": 88,
+    "caught → caught": 636,
+    "caught → missed": 30,
+    "missed → abstained": 20,
+    "missed → caught": 9,
+    "missed → missed": 786,
+    "partial → abstained": 126,
+    "partial → caught": 5,
+    "partial → partial": 160
+  }
+}

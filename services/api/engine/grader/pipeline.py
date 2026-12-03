@@ -3,7 +3,10 @@
 import re
 from collections.abc import Callable
 from dataclasses import replace
+from itertools import pairwise
 from typing import Any
+
+import numpy as np
 
 from engine.builder import Flaw
 from engine.docmodel import Doc
@@ -13,8 +16,9 @@ from engine.grader.judge import Judge
 from engine.grader.matcher import LABELS, Matcher, load_matcher
 from engine.grader.sanitize import REMOVED, clean, defuse
 from engine.grader.scoring import score
-from engine.grader.types import Comment, FlawGrade, Scorecard
+from engine.grader.types import Comment, FlawGrade, Scorecard, Verdict
 
+PARTIAL, CAUGHT = LABELS.index("partial"), LABELS.index("caught")
 Progress = Callable[[str, dict[str, Any]], None]
 
 
@@ -28,10 +32,25 @@ def prepare(comments: list[Comment]) -> list[Comment]:
     return [c for c in cleaned if defuse(c.text).replace(REMOVED, "").strip()]
 
 
+def _sentences(text: str) -> list[str]:
+    return [s for s in re.split(r"(?<=[.!?])\s+", text) if s.strip()]
+
+
+def pieces(comment: Comment) -> list[Comment]:
+    """A long comment often makes several points, so it is matched two sentences at a time."""
+    sentences = _sentences(comment.text)
+    if len(sentences) <= 3:
+        return [comment]
+    return [replace(comment, text=" ".join(pair)) for pair in pairwise(sentences)]
+
+
 def _best_quote(comment: Comment, flaw: Flaw) -> str:
     """The sentence of the comment that says most about the flaw, word for word."""
-    sentences = [s for s in re.split(r"(?<=[.!?])\s+", comment.text) if s.strip()]
-    return max(sentences, key=lambda s: topic_hits(flaw.operator, s), default=comment.text)
+    return max(
+        _sentences(comment.text),
+        key=lambda s: (topic_hits(flaw.operator, s), len(s)),
+        default=comment.text,
+    )
 
 
 def _explanation(flaw: Flaw, comment: Comment) -> int:
@@ -41,30 +60,62 @@ def _explanation(flaw: Flaw, comment: Comment) -> int:
     return 2 if hits and (evidence or hits >= 3) else 1 if hits else 0
 
 
+_REASONS: dict[Verdict, str] = {
+    "caught": "Your comment names this problem.",
+    "partial": "Your comment is close, but does not say what is wrong.",
+    "missed": "No comment is about this problem.",
+}
+
+
 class Grader:
     def __init__(self, judge: Judge | None = None, matcher: Matcher | None = None) -> None:
         self._judge = judge
         self._matcher = matcher or load_matcher()
 
-    def _stage_one(self, flaw: Flaw, comments: list[Comment], doc: Doc) -> FlawGrade:
-        """The most favourable comment decides; the model's certainty is kept."""
-        if not comments:
-            return FlawGrade(flaw.id, "missed", reasoning="No comments.", method="matcher")
-        scored = [(c, self._matcher.probabilities(flaw, c, doc)) for c in comments]
-        comment, p = max(scored, key=lambda x: float(x[1][2] + 0.5 * x[1][1]))
-        label = int(p.argmax())
-        verdict = LABELS[label]
-        if verdict == "missed":
-            return FlawGrade(
-                flaw.id, "missed", method="matcher", confidence=float(p[0]),
-                reasoning="No comment is about this problem.",
+    def _stage_one(
+        self, doc: Doc, flaws: tuple[Flaw, ...], comments: list[Comment]
+    ) -> list[tuple[FlawGrade, bool]]:
+        """Each flaw's most favourable comment decides, and whether that decision is sure.
+
+        A piece of text that surely catches one flaw is about that flaw, so it no longer counts as
+        a half-match for the others.
+        """
+        parts = [x for c in comments for x in pieces(c)]
+        if not parts:
+            none = "The review has no comments."
+            return [
+                (FlawGrade(f.id, "missed", reasoning=none, method="matcher"), True) for f in flaws
+            ]
+        odds = np.array([[self._matcher.probabilities(f, x, doc) for x in parts] for f in flaws])
+        caught = odds[:, :, CAUGHT]
+        owner = np.where(
+            caught.max(axis=0) >= self._matcher.sure["caught"], caught.argmax(axis=0), -1
+        )
+        out = []
+        for i, flaw in enumerate(flaws):
+            free = [j for j in range(len(parts)) if owner[j] in (-1, i)]
+            if not free:
+                out.append(
+                    (
+                        FlawGrade(
+                            flaw.id, "missed", reasoning=_REASONS["missed"], method="matcher"
+                        ),
+                        True,
+                    )
+                )
+                continue
+            best = max(free, key=lambda j: caught[i, j] + 0.5 * odds[i, j, PARTIAL])
+            verdict, confidence, sure = self._matcher.decide(odds[i, best])
+            hit = verdict != "missed"
+            grade = FlawGrade(
+                flaw.id, verdict,
+                _best_quote(parts[best], flaw) if hit else "",
+                parts[best].id if hit else "",
+                _explanation(flaw, parts[best]) if hit else 0,
+                _REASONS[verdict], "matcher", confidence,
             )  # fmt: skip
-        return FlawGrade(
-            flaw.id, verdict, _best_quote(comment, flaw), comment.id, _explanation(flaw, comment),
-            "Your comment names this problem." if verdict == "caught"
-            else "Your comment is close, but does not say what is wrong.",
-            "matcher", float(p[label]),
-        )  # fmt: skip
+            out.append((grade, sure))
+        return out
 
     def grade(
         self,
@@ -76,12 +127,12 @@ class Grader:
         comments = prepare(comments)
         calls_before = len(self._judge.calls) if self._judge else 0
         progress("matching", {"comments": len(comments), "flaws": len(flaws)})
-        first = [self._stage_one(f, comments, doc) for f in flaws]
-        unsure = [i for i, g in enumerate(first) if g.confidence < self._matcher.sure]
+        first = self._stage_one(doc, flaws, comments)
+        grades = [grade for grade, _ in first]
+        unsure = [i for i, (_, sure) in enumerate(first) if not sure]
         progress("judging", {"sure": len(flaws) - len(unsure), "unsure": len(unsure)})
-        grades = list(first)
         for done, i in enumerate(unsure, 1):
-            grades[i] = self._second_opinion(flaws[i], comments, first[i])
+            grades[i] = self._second_opinion(flaws[i], comments, grades[i])
             progress("judging", {"done": done, "unsure": len(unsure)})
         progress("scoring", {})
         used = {g.comment_id for g in grades if g.comment_id}

@@ -25,8 +25,12 @@
       "precision": 0.902
     }
   },
-  "sure_threshold": 0.95,
-  "share_decided_without_llm": 0.786,
-  "accuracy_when_sure": 0.986,
+  "confidence_bars": {
+    "missed": 0.4,
+    "partial": 0.83,
+    "caught": 0.98
+  },
+  "share_decided_without_llm": 0.867,
+  "accuracy_when_sure": 0.98,
   "accuracy_all": 0.887
 }

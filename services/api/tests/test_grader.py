@@ -1,5 +1,6 @@
 import json
 from collections.abc import Callable
+from dataclasses import replace
 from typing import Any
 
 import pytest
@@ -64,9 +65,9 @@ def find(practice: PracticeItem, operator: str) -> Flaw:
     return next(f for f in practice.flaws if f.operator == operator)
 
 
-def item_with(operator: str, paper: str = "survey") -> PracticeItem:
-    built = (item(paper, seed) for seed in range(60))
-    return next(i for i in built if any(f.operator == operator for f in i.flaws))
+def item_with(*operators: str) -> PracticeItem:
+    built = (item("survey", seed) for seed in range(60))
+    return next(i for i in built if set(operators) <= {f.operator for f in i.flaws})
 
 
 # --- untrusted input --------------------------------------------------------------------------
@@ -169,6 +170,22 @@ def test_a_precise_comment_is_caught_without_a_model() -> None:
     assert quote_exists(grade.quote, text)
 
 
+def test_one_long_comment_can_catch_two_flaws() -> None:
+    practice = item_with("STAT_P_MISMATCH", "PERCENT_COUNT_MISMATCH")
+    flaw = find(practice, "STAT_P_MISMATCH")
+    other = find(practice, "PERCENT_COUNT_MISMATCH")
+    text = (
+        "I read this with interest. "
+        f"The p-value is wrong: {flaw.slots['test']} gives p = {flaw.slots['recomputed']}. "
+        "So that result is not significant. The introduction is short. "
+        f"Also {other.slots['count']} of {other.slots['total']} is {other.slots['actual']}%, "
+        f"not {other.slots['printed']}%. That percentage does not match its count."
+    )
+    card = Grader().grade(practice.doc, practice.flaws, [Comment("c", text)])
+    verdicts = {g.flaw_id: g.verdict for g in card.grades}
+    assert verdicts[flaw.id] == verdicts[other.id] == "caught"
+
+
 def test_an_empty_review_scores_zero() -> None:
     practice = item()
     card = Grader().grade(practice.doc, practice.flaws, [])
@@ -182,7 +199,8 @@ def test_unsure_flaws_go_to_the_judge_or_wait_for_a_human() -> None:
     flaw = practice.flaws[0]
     vague = [Comment("c", "I am not sure about this.", (flaw.leaf_id,))]
     alone = Grader()
-    alone._matcher = type(alone._matcher)(alone._matcher.coef, alone._matcher.intercept, 1.01)
+    never = {"missed": 1.01, "partial": 1.01, "caught": 1.01}
+    alone._matcher = replace(alone._matcher, sure=never)
     assert all(g.abstained for g in alone.grade(practice.doc, practice.flaws, vague).grades)
     helper, provider = judge(
         lambda p: verdict("missed") if '"flaw"' in p else {"kind": "unassessed", "reason": "?"}

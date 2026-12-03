@@ -31,12 +31,17 @@ def expand(x: list[float]) -> list[float]:
 class Matcher:
     coef: NDArray[np.float64]
     intercept: NDArray[np.float64]
-    sure: float
+    sure: dict[Verdict, float]
 
     def probabilities(self, flaw: Flaw, comment: Comment, doc: Doc) -> NDArray[np.float64]:
         logits = self.coef @ np.array(expand(features(flaw, comment, doc))) + self.intercept
         weights = np.exp(logits - logits.max())
         return np.asarray(weights / weights.sum(), dtype=np.float64)
+
+    def decide(self, p: NDArray[np.float64]) -> tuple[Verdict, float, bool]:
+        """The likeliest verdict, how likely, and whether that clears the bar for this verdict."""
+        verdict = LABELS[int(p.argmax())]
+        return verdict, float(p.max()), bool(p.max() >= self.sure[verdict])
 
     def to_json(self) -> str:
         data = {

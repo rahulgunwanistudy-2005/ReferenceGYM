@@ -9,6 +9,7 @@ from random import Random
 
 import numpy as np
 from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import cross_val_predict
 
 from engine.builder import Flaw, PracticeItem
 from engine.catalogue import load_item, load_manifest
@@ -84,19 +85,20 @@ def _arrays(rows: list[Example]) -> tuple[np.ndarray, np.ndarray]:
     return np.array([r.x for r in rows]), np.array([LABELS.index(r.label) for r in rows])
 
 
-def choose_threshold(p: np.ndarray, y: np.ndarray) -> float:
-    """The lowest confidence at which every verdict is right at least 95% of the time."""
+def choose_bars(p: np.ndarray, y: np.ndarray) -> dict[Verdict, float]:
+    """For each verdict, the lowest confidence at which it is right often enough."""
     confidence, guess = p.max(axis=1), p.argmax(axis=1)
-    for level in np.arange(0.5, 0.96, 0.01):
-        sure = confidence >= level
-        right = [
-            (guess[sure & (guess == k)] == y[sure & (guess == k)]).mean()
-            for k in range(len(LABELS))
-            if (sure & (guess == k)).any()
+    bars: dict[Verdict, float] = {}
+    for k, label in enumerate(LABELS):
+        levels = np.arange(0.4, 0.99, 0.01)
+        picked = [(guess == k) & (confidence >= t) for t in levels]
+        good = [
+            t
+            for t, m in zip(levels, picked, strict=True)
+            if m.any() and (y[m] == k).mean() >= TARGET_PRECISION
         ]
-        if right and min(right) >= TARGET_PRECISION:
-            return float(round(level, 2))
-    return 0.95
+        bars[label] = round(float(min(good, default=0.98)), 2)
+    return bars
 
 
 def main() -> None:
@@ -105,12 +107,13 @@ def main() -> None:
     train, test = [r for r in rows if not r.held_out], [r for r in rows if r.held_out]
     x, y = _arrays(train)
     model = LogisticRegression(C=2.0, max_iter=4000, class_weight="balanced").fit(x, y)
-    sure = choose_threshold(model.predict_proba(x), y)
-    WEIGHTS.write_text(Matcher(model.coef_, model.intercept_, sure).to_json() + "\n")
+    bars = choose_bars(cross_val_predict(model, x, y, cv=5, method="predict_proba"), y)
+    WEIGHTS.write_text(Matcher(model.coef_, model.intercept_, bars).to_json() + "\n")
 
     tx, ty = _arrays(test)
     p = model.predict_proba(tx)
-    guess, is_sure = p.argmax(axis=1), p.max(axis=1) >= sure
+    guess = p.argmax(axis=1)
+    is_sure = p.max(axis=1) >= np.array([bars[LABELS[g]] for g in guess])
     table = {
         label: {
             "n": int((ty == k).sum()),
@@ -127,7 +130,7 @@ def main() -> None:
             "train_pairs": len(train), "test_pairs": len(test),
             "test_labels": dict(Counter(r.label for r in test)),
             "by_label": table,
-            "sure_threshold": sure,
+            "confidence_bars": bars,
             "share_decided_without_llm": round(float(is_sure.mean()), 3),
             "accuracy_when_sure": round(float((guess[is_sure] == ty[is_sure]).mean()), 3),
             "accuracy_all": round(float((guess == ty).mean()), 3),
