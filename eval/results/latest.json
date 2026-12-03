@@ -1,0 +1,34 @@
+{
+  "matcher": {
+    "generated": "2026-12-03",
+    "what": "Stage 1 matcher on held-out phrasings. Comments are synthetic (written for this project), so this measures wording transfer, not agreement with human graders.",
+    "train_pairs": 7266,
+    "test_pairs": 2880,
+    "test_labels": {
+      "caught": 360,
+      "partial": 157,
+      "missed": 2363
+    },
+    "by_label": {
+      "missed": {
+        "n": 2363,
+        "recall": 0.868,
+        "precision": 0.997
+      },
+      "partial": {
+        "n": 157,
+        "recall": 0.924,
+        "precision": 0.338
+      },
+      "caught": {
+        "n": 360,
+        "recall": 0.956,
+        "precision": 0.873
+      }
+    },
+    "sure_threshold": 0.95,
+    "share_decided_without_llm": 0.786,
+    "accuracy_when_sure": 0.988,
+    "accuracy_all": 0.882
+  }
+}
