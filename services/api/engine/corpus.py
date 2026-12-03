@@ -12,7 +12,7 @@ from typing import Any
 import httpx
 from lxml import etree
 
-from engine.docmodel import Doc, license_url, parse_jats, parse_xml
+from engine.docmodel import license_url, parse_xml
 
 SEARCH_URL = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
 FULL_TEXT_URL = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi"
@@ -37,7 +37,7 @@ class PaperSource:
     """Thin client. Both services drop connections, so every request is retried."""
 
     def __init__(self, client: httpx.Client | None = None, attempts: int = 4) -> None:
-        self._client = client or httpx.Client(timeout=20, follow_redirects=True)
+        self._client = client or httpx.Client(timeout=90, follow_redirects=True)
         self._attempts = attempts
 
     def _get(self, url: str, params: Mapping[str, str | int]) -> httpx.Response:
@@ -80,8 +80,3 @@ class PaperSource:
         if article is None:
             raise LookupError(f"no full text for {pmcid}")
         return etree.tostring(article, encoding="utf-8")
-
-    def ingest(self, record: dict[str, Any]) -> tuple[Doc, bytes]:
-        xml = self.full_text(record["pmcid"])
-        require_cc_by(record.get("license", ""), xml)
-        return parse_jats(xml), xml

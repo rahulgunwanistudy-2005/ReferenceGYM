@@ -1,0 +1,240 @@
+[
+  {
+    "pmcid": "PMC13612416",
+    "seed": 1,
+    "field": "Education",
+    "metadata_license": "cc by",
+    "sha256": "20403b416c7bb84d975de24c59193c2ae1b7a32de31bd21cbb095b2b0b67abd9"
+  },
+  {
+    "pmcid": "PMC10726550",
+    "seed": 4,
+    "field": "Education",
+    "metadata_license": "cc by",
+    "sha256": "da8d4b20f1a31ebcef45f4686ec0fda3eb0e0dcd9c678f6eb49dab10b38b082e"
+  },
+  {
+    "pmcid": "PMC11907784",
+    "seed": 1,
+    "field": "Education",
+    "metadata_license": "cc by",
+    "sha256": "9d5bd54bc1969b46ec952f123fe9008f5691bdda97cee5df50ff028d82f8ebae"
+  },
+  {
+    "pmcid": "PMC13391252",
+    "seed": 1,
+    "field": "Education",
+    "metadata_license": "cc by",
+    "sha256": "faf570e58abcdcefbed0e30032c6ec172b9940bad9849c32fb7bfdc3f9cf1312"
+  },
+  {
+    "pmcid": "PMC13793207",
+    "seed": 1,
+    "field": "Education",
+    "metadata_license": "cc by",
+    "sha256": "66d9d20915fd194882d14c24c96127ed6181b48e23e2646912112e9d69ca077a"
+  },
+  {
+    "pmcid": "PMC11699650",
+    "seed": 1,
+    "field": "Medicine",
+    "metadata_license": "cc by",
+    "sha256": "9d9da37b35e48bb43dd6db51ae280e01bebe3a6e21169d679c01d78bcc2a0e46"
+  },
+  {
+    "pmcid": "PMC13393770",
+    "seed": 1,
+    "field": "Medicine",
+    "metadata_license": "cc by",
+    "sha256": "e306b7555a776417a0979b2dcedae5d730ea362ea1aaad93e45b817e39df4b21"
+  },
+  {
+    "pmcid": "PMC13525743",
+    "seed": 1,
+    "field": "Medicine",
+    "metadata_license": "cc by",
+    "sha256": "3c208f30b22dd3526a30d800e20f155cd97398e730dabd440274079c1dccbbf9"
+  },
+  {
+    "pmcid": "PMC13626343",
+    "seed": 1,
+    "field": "Medicine",
+    "metadata_license": "cc by",
+    "sha256": "ef445ea90b8271137aea569809f6cb8932dad52ab144f94459e7428f1be480ec"
+  },
+  {
+    "pmcid": "PMC13712517",
+    "seed": 1,
+    "field": "Medicine",
+    "metadata_license": "cc by",
+    "sha256": "9c680b1e30e7893d4639d47fcc2771a610507d7d2fcfaae15731981a8e1828e3"
+  },
+  {
+    "pmcid": "PMC4957992",
+    "seed": 4,
+    "field": "Medicine",
+    "metadata_license": "cc by",
+    "sha256": "63c53baf713a982bbce91740ace1b1832b95465c2bd2eb1697cd22d23305fef0"
+  },
+  {
+    "pmcid": "PMC10726554",
+    "seed": 1,
+    "field": "Nursing",
+    "metadata_license": "cc by",
+    "sha256": "ca985fd6d44a5e1baaeda5f5804403ad18608effd34504ec83777ca9ce3ebae4"
+  },
+  {
+    "pmcid": "PMC13476916",
+    "seed": 1,
+    "field": "Nursing",
+    "metadata_license": "cc by",
+    "sha256": "8e08bdc799ec869910499ad63f4d83a96a4731a1c99dae314d17ae0b9a75c07d"
+  },
+  {
+    "pmcid": "PMC13628874",
+    "seed": 1,
+    "field": "Nursing",
+    "metadata_license": "cc by",
+    "sha256": "8eb7e2c8d94247ac7dc268a9c520dd1b0588ed3274244f9a0ec704008bebae96"
+  },
+  {
+    "pmcid": "PMC13693926",
+    "seed": 1,
+    "field": "Nursing",
+    "metadata_license": "cc by",
+    "sha256": "31a1047fc3db6c472ce56b7053c747077a5435e2636a20f77c5e470ddbc473f1"
+  },
+  {
+    "pmcid": "PMC13718925",
+    "seed": 1,
+    "field": "Nursing",
+    "metadata_license": "cc by",
+    "sha256": "5d27613c2ca09488a0c380d36be88d645998d0df0d2250b72d14c698685bff81"
+  },
+  {
+    "pmcid": "PMC11472925",
+    "seed": 1,
+    "field": "Psychology",
+    "metadata_license": "cc by",
+    "sha256": "9902dca1c815716098272fde4898842fb08bf6df9e041cafb6f99851c4b9d07d"
+  },
+  {
+    "pmcid": "PMC13181895",
+    "seed": 1,
+    "field": "Psychology",
+    "metadata_license": "cc by",
+    "sha256": "e72a50bafc1a7887036d5d20443aad7096de0b83772ee89441833f33e8b64f2a"
+  },
+  {
+    "pmcid": "PMC13349393",
+    "seed": 1,
+    "field": "Psychology",
+    "metadata_license": "cc by",
+    "sha256": "8af3d5d5cd18e3e4f16bfffd2e91c3a9552370efe6ed5c37599c3f4200d1c413"
+  },
+  {
+    "pmcid": "PMC13667766",
+    "seed": 1,
+    "field": "Psychology",
+    "metadata_license": "cc by",
+    "sha256": "420cc2955f2200360a4344ac520819545ad3cbcfb1dcb7b834638213a56db0c0"
+  },
+  {
+    "pmcid": "PMC13683001",
+    "seed": 1,
+    "field": "Psychology",
+    "metadata_license": "cc by",
+    "sha256": "a5d9cac0efffd2bd6d2036de53c5374ccb43c22d2b699db4fab316ccca816dbe"
+  },
+  {
+    "pmcid": "PMC13699498",
+    "seed": 1,
+    "field": "Psychology",
+    "metadata_license": "cc by",
+    "sha256": "66d2735c74ed62f3ccc2ee47dbc9846d6ba30a36450d0f512452baa3edec549a"
+  },
+  {
+    "pmcid": "PMC13716588",
+    "seed": 2,
+    "field": "Psychology",
+    "metadata_license": "cc by",
+    "sha256": "e4af3094b2b2aa6b5a72285e92eb43220f51401f6a0c1b63b0b6a2b7bd5d7442"
+  },
+  {
+    "pmcid": "PMC13754647",
+    "seed": 1,
+    "field": "Psychology",
+    "metadata_license": "cc by",
+    "sha256": "18866d41f6b454d605f8c35d4e85acc56e8d87111a70fd436323ac1c5b4c45c3"
+  },
+  {
+    "pmcid": "PMC13787733",
+    "seed": 9,
+    "field": "Psychology",
+    "metadata_license": "cc by",
+    "sha256": "07aefe68da4d030ca5a2ab88fbb9a97d96e2835e08d32b8377af1b8ca967f6fa"
+  },
+  {
+    "pmcid": "PMC12857555",
+    "seed": 8,
+    "field": "Public health",
+    "metadata_license": "cc by",
+    "sha256": "9ddfbfe21dd5e1af411a12c2385d07ce45622394b4034ddd75fc1a1f86d26e7e"
+  },
+  {
+    "pmcid": "PMC13573357",
+    "seed": 1,
+    "field": "Public health",
+    "metadata_license": "cc by",
+    "sha256": "896783b1958c3891e0f90e852d51cc653bd4fbbd9092eb6c11b066e5a1021bde"
+  },
+  {
+    "pmcid": "PMC13577359",
+    "seed": 1,
+    "field": "Public health",
+    "metadata_license": "cc by",
+    "sha256": "a343fac1c0ed116741731eb8e83668af31eaf5200392d1e1d5db7c1536c91e85"
+  },
+  {
+    "pmcid": "PMC13584930",
+    "seed": 1,
+    "field": "Public health",
+    "metadata_license": "cc by",
+    "sha256": "77c7b2a281687a90b04b4d9f54d5f1e7f10c2983407e30440b9e4ecf51807b5f"
+  },
+  {
+    "pmcid": "PMC13712601",
+    "seed": 2,
+    "field": "Public health",
+    "metadata_license": "cc by",
+    "sha256": "8ce8d30ee406c73e86951c3572ac769bb0de7a8c81d97daf7cc15464c65a142f"
+  },
+  {
+    "pmcid": "PMC13718931",
+    "seed": 1,
+    "field": "Public health",
+    "metadata_license": "cc by",
+    "sha256": "bf5ccb44f3ffb414c6ad354e0edda4f495a27ce620c3349a58f0ae08d6187255"
+  },
+  {
+    "pmcid": "PMC13730417",
+    "seed": 1,
+    "field": "Public health",
+    "metadata_license": "cc by",
+    "sha256": "b003d53e366f073a64afc0d57f54f457c6e217fb9b218e4afaf7ee41e19fc1b1"
+  },
+  {
+    "pmcid": "PMC13760454",
+    "seed": 1,
+    "field": "Public health",
+    "metadata_license": "cc by",
+    "sha256": "b19a627ac17a825da9b014107f5b407838a617292fbfb4ab6d895674f920bb9e"
+  },
+  {
+    "pmcid": "PMC13766247",
+    "seed": 1,
+    "field": "Public health",
+    "metadata_license": "cc by",
+    "sha256": "9bd70b577e4949e43596d0a5dbd88e57c62efc1f1d1ac342135a730fc306f24b"
+  }
+]
