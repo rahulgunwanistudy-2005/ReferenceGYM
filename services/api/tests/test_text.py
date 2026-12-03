@@ -29,6 +29,6 @@ def test_splits_scholarly_prose(text: str, expected: int) -> None:
     assert len(split(text)) == expected
 
 
-@given(st.text(alphabet=st.sampled_from("ab .,()[]AB12?!\"et al"), max_size=200))
+@given(st.text(alphabet=st.sampled_from('ab .,()[]AB12?!"et al'), max_size=200))
 def test_spans_always_rebuild_the_text(text: str) -> None:
     assert "".join(text[a:b] for a, b in sentence_spans(text)) == text

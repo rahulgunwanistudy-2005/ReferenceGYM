@@ -10,7 +10,7 @@ from engine.stats import Comparator, StatClaim, Test
 
 _NUM = r"\d[\d,]*(?:\.\d+)?|\.\d+"
 _SIGNED = rf"[-−–]?\s?(?:{_NUM})"
-_P = rf"p(?:-?\s?values?)?\s*(?P<cmp>[=<>])\s*(?P<p>0?\.\d+)"
+_P = r"p(?:-?\s?values?)?\s*(?P<cmp>[=<>])\s*(?P<p>0?\.\d+)"
 _GAP = r"\s*[,;]\s*(?:[^.();]{0,40}?[,;]\s*)?"
 _STAT = re.compile(
     rf"""(?<![A-Za-z])(?:
@@ -70,7 +70,7 @@ _PEOPLE = (
 _INT = r"(?P<n>\d{1,3}(?:,\d{3})+|\d{2,6})"
 _SAMPLE = re.compile(
     rf"(?:(?<![A-Za-z])[Nn]\s*=\s*{_INT}(?![.\d])"
-    rf"|{_INT.replace('?P<n>', '?P<m>')}\s+(?:[\w-]+\s+){{0,3}}?(?P<noun>{_PEOPLE})\b)"
+    rf"|{_INT.replace('?P<n>', '?P<m>')}\s+(?!million|billion|thousand)(?:[\w-]+\s+){{0,3}}?(?P<noun>{_PEOPLE})\b)"
 )
 
 
@@ -96,16 +96,19 @@ def sample_mentions(doc: Doc, roles: set[Role] | None = None) -> list[SampleMent
     return [s for leaf in doc.where(roles) if leaf.kind != "cell" for s in samples_in(leaf)]
 
 
+_INTEGER = re.compile(r"(?<![\d.,])\d{1,3}(?:,\d{3})+(?![.\d])|(?<![\d.])\d+(?![\d.]*\d)")
+
+
 def integers_in(text: str) -> set[int]:
-    return {int(x.replace(",", "")) for x in re.findall(r"(?<![\d.,])\d{1,3}(?:,\d{3})+(?![\d.])|(?<![\d.])\d+(?![\d.]*\d)", text)}
+    return {int(x.replace(",", "")) for x in _INTEGER.findall(text)}
 
 
 # --- means, counts and percentages ------------------------------------------------------------
 
-_MEAN = re.compile(
-    rf"(?<![A-Za-z])(?:M|[Mm]ean)\s*=\s*(?P<mean>\d+\.\d{{1,3}})(?=[^.\d]|\.\D|\.?$)"
+_MEAN_WITH_N = re.compile(
+    r"(?<![A-Za-z])[Nn]\s*=\s*(?P<n>\d{1,3})(?![.\d])[^.;]{0,60}?"
+    r"(?<![A-Za-z])(?:M|[Mm]ean)\s*=\s*(?P<mean>\d+\.\d{1,3})(?![.\d])"
 )
-_N_NEAR = re.compile(r"(?<![A-Za-z])[Nn]\s*=\s*(\d+)(?![.\d])")
 _COUNT_PERCENT = re.compile(
     r"(?<![\d.,/])(?P<count>\d{1,5})\s*"
     r"(?:(?:\w+\s+){0,2}\(\s*|/\s*(?P<slash>\d{1,5})\s*[,;(]+\s*)"
@@ -123,13 +126,10 @@ class MeanMention:
 
 
 def mean_mentions(doc: Doc) -> Iterator[MeanMention]:
-    """Means printed with their own n in the same sentence."""
+    """Means printed straight after their own n."""
     for leaf in doc.where(kind="sentence"):
-        sizes = [int(x) for x in _N_NEAR.findall(leaf.text)]
-        if len(set(sizes)) != 1:
-            continue
-        for m in _MEAN.finditer(leaf.text):
-            yield MeanMention(leaf.id, *m.span("mean"), m["mean"], sizes[0])
+        for m in _MEAN_WITH_N.finditer(leaf.text):
+            yield MeanMention(leaf.id, *m.span("mean"), m["mean"], int(m["n"]))
 
 
 @dataclass(frozen=True, slots=True)
@@ -156,7 +156,7 @@ def count_percents(leaf: Leaf) -> list[CountPercent]:
 
 RANDOMIZATION = re.compile(
     r"random(?:ly|i[sz]ed|i[sz]ation)\b[^.]{0,60}\b(?:assign|allocat|block|sequence|generat|divid|group|arm|stratif)"
-    r"|(?:assign|allocat|divid)\w*[^.]{0,60}\brandom"
+    r"|\b(?:assign|allocat|divid)\w*[^.]{0,60}\brandom(?:ly|i)"
     r"|allocation (?:was )?conceal|conceal\w* (?:of )?allocation|sealed[^.]{0,20}envelope"
     r"|(?:random number|computer-generated|randomi[sz]ation (?:list|sequence|schedule|code))"
     r"|\b(?:double|single|triple|assessor|observer)[- ]?blind"
@@ -169,7 +169,8 @@ RCT_CLAIM = re.compile(
     re.I,
 )
 _CORRELATIONAL = re.compile(
-    r"cross[- ]sectional|correlational|observational (?:study|design)|(?:online )?questionnaire survey", re.I
+    r"cross[- ]sectional|correlational|observational (?:study|design)|(?:online )?questionnaire survey",
+    re.I,
 )
 _EXPERIMENTAL = re.compile(
     r"random(?:ly|i[sz]ed|i[sz]ation)\b[^.]{0,40}(?:assign|allocat|trial)|control group|"
@@ -181,6 +182,4 @@ _EXPERIMENTAL = re.compile(
 def is_correlational(doc: Doc) -> bool:
     """Cross-sectional or correlational by its own description, with no experimental arm."""
     front = doc.text({"title", "abstract", "methods"})
-    return bool(_CORRELATIONAL.search(front)) and not _EXPERIMENTAL.search(
-        doc.text({"title", "abstract", "methods"})
-    )
+    return bool(_CORRELATIONAL.search(front)) and not _EXPERIMENTAL.search(front)

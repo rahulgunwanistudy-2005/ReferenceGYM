@@ -18,13 +18,18 @@ Kind = Literal["title", "heading", "sentence", "caption", "cell"]
 Role = Literal["title", "abstract", "introduction", "methods", "results", "discussion", "other"]
 
 _ROLE_PATTERNS: tuple[tuple[Role, re.Pattern[str]], ...] = (
-    ("methods", re.compile(r"method|participants|procedure|materials|statistical anal|design\b", re.I)),
+    (
+        "methods",
+        re.compile(r"method|participants|procedure|materials|statistical anal|design\b", re.I),
+    ),
     ("results", re.compile(r"result|findings", re.I)),
     ("discussion", re.compile(r"discussion|conclusion|limitation|implication", re.I)),
     ("introduction", re.compile(r"introduction|background|hypothes|literature", re.I)),
 )
 _MARK_TAGS = {"italic": "i", "bold": "b", "sup": "sup", "sub": "sub"}
-_SKIPPED_INLINE = frozenset({"fn", "label", "graphic", "inline-graphic", "media", "tex-math", "alt-text"})
+_SKIPPED_INLINE = frozenset(
+    {"fn", "label", "graphic", "inline-graphic", "media", "tex-math", "alt-text"}
+)
 
 
 class Mark(NamedTuple):
@@ -104,7 +109,9 @@ class Doc:
     def map_leaf(self, leaf_id: str, change: Callable[[Leaf], Leaf]) -> "Doc":
         i = self._index[leaf_id]
         return replace(
-            self, leaves=(*self.leaves[:i], change(self.leaves[i]), *self.leaves[i + 1 :]), _index={}
+            self,
+            leaves=(*self.leaves[:i], change(self.leaves[i]), *self.leaves[i + 1 :]),
+            _index={},
         )
 
     def without(self, leaf_ids: Iterable[str]) -> "Doc":
@@ -165,7 +172,7 @@ def rich_text(element: etree._Element) -> RichText:
     chars: list[tuple[str, frozenset[str]]] = []
     for raw, tags in _runs(element, frozenset()):
         for char in raw:
-            if char.isspace() or char == "​":
+            if char.isspace() or char == "\u200b":
                 if chars and chars[-1][0] != " ":
                     chars.append((" ", tags))
             else:
@@ -231,7 +238,13 @@ class _Builder:
         if caption is not None:
             parts.append(rich_text(caption).text)
         self.leaves.append(
-            Leaf(f"{block}.caption", "caption", ". ".join(p.rstrip(".") for p in parts if p), role, block)
+            Leaf(
+                f"{block}.caption",
+                "caption",
+                ". ".join(p.rstrip(".") for p in parts if p),
+                role,
+                block,
+            )
         )
         for r, row in enumerate(table.iter("{*}tr")):
             in_head = any(_local(a) == "thead" for a in row.iterancestors())
@@ -316,7 +329,10 @@ def _meta(root: etree._Element, xml: bytes) -> PaperMeta:
         element = root.find(path)
         return rich_text(element).text if element is not None else ""
 
-    ids = {e.get("pub-id-type"): (e.text or "").strip() for e in root.iterfind(".//{*}article-meta/{*}article-id")}
+    ids = {
+        e.get("pub-id-type"): (e.text or "").strip()
+        for e in root.iterfind(".//{*}article-meta/{*}article-id")
+    }
     pmcid = ids.get("pmcid") or ids.get("pmc") or ids.get("pmcaid") or ""
     pmcid = pmcid if pmcid.startswith("PMC") else f"PMC{pmcid}"
     authors = []
@@ -344,7 +360,8 @@ def parse_jats(xml: bytes) -> Doc:
     builder = _Builder()
     builder.leaves.append(Leaf("title", "title", meta.title, "title", "title"))
     abstract = next(
-        (a for a in root.iterfind(".//{*}article-meta/{*}abstract") if not a.get("abstract-type")), None
+        (a for a in root.iterfind(".//{*}article-meta/{*}abstract") if not a.get("abstract-type")),
+        None,
     )
     if abstract is not None:
         builder.heading(RichText("Abstract", ()), "abstract", 1)

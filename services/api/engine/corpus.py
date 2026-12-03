@@ -1,4 +1,8 @@
-"""Europe PMC ingestion. Anything that is not plain CC BY is refused."""
+"""Paper ingestion. Anything that is not plain CC BY is refused.
+
+Metadata comes from Europe PMC. Full text comes from NCBI, which serves the same PMC JATS files
+about twenty times faster.
+"""
 
 import re
 import time
@@ -6,10 +10,12 @@ from collections.abc import Iterator, Mapping
 from typing import Any
 
 import httpx
+from lxml import etree
 
 from engine.docmodel import Doc, license_url, parse_jats, parse_xml
 
-BASE_URL = "https://www.ebi.ac.uk/europepmc/webservices/rest"
+SEARCH_URL = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
+FULL_TEXT_URL = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi"
 _CC_BY_URL = re.compile(r"^https?://creativecommons\.org/licenses/by/\d(\.\d)?/(deed\.\w+/)?$")
 
 
@@ -27,17 +33,17 @@ def require_cc_by(metadata_license: str, xml: bytes) -> str:
     return url
 
 
-class EuropePMC:
-    """Thin client. Europe PMC drops connections often, so every request is retried."""
+class PaperSource:
+    """Thin client. Both services drop connections, so every request is retried."""
 
     def __init__(self, client: httpx.Client | None = None, attempts: int = 4) -> None:
         self._client = client or httpx.Client(timeout=20, follow_redirects=True)
         self._attempts = attempts
 
-    def _get(self, path: str, params: Mapping[str, str | int] | None = None) -> httpx.Response:
+    def _get(self, url: str, params: Mapping[str, str | int]) -> httpx.Response:
         for attempt in range(1, self._attempts + 1):
             try:
-                response = self._client.get(f"{BASE_URL}/{path}", params=params)
+                response = self._client.get(url, params=params)
                 response.raise_for_status()
                 return response
             except (httpx.TransportError, httpx.HTTPStatusError) as error:
@@ -57,7 +63,7 @@ class EuropePMC:
                 "query": query, "format": "json", "resultType": "core",
                 "pageSize": min(limit, 25), "cursorMark": cursor,
             }  # fmt: skip
-            payload = self._get("search", params).json()
+            payload = self._get(SEARCH_URL, params).json()
             records = payload["resultList"]["result"]
             yield from records[:limit]
             limit -= len(records)
@@ -67,7 +73,13 @@ class EuropePMC:
             cursor = following
 
     def full_text(self, pmcid: str) -> bytes:
-        return self._get(f"{pmcid}/fullTextXML").content
+        """The article element, unwrapped from NCBI's <pmc-articleset>."""
+        params = {"db": "pmc", "id": pmcid.removeprefix("PMC")}
+        root = parse_xml(self._get(FULL_TEXT_URL, params).content)
+        article = root if root.tag == "article" else root.find("article")
+        if article is None:
+            raise LookupError(f"no full text for {pmcid}")
+        return etree.tostring(article, encoding="utf-8")
 
     def ingest(self, record: dict[str, Any]) -> tuple[Doc, bytes]:
         xml = self.full_text(record["pmcid"])
