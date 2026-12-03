@@ -1,5 +1,6 @@
 """Operators whose oracle is arithmetic on a printed statistic."""
 
+from bisect import bisect_left
 from dataclasses import replace
 from random import Random
 from typing import ClassVar
@@ -50,11 +51,14 @@ class StatPMismatch(Operator):
 
     def mutate(self, doc: Doc, site: Site, rng: Random) -> Mutation | None:
         mention = _stat_at(doc.leaf(site.leaf_ids[0]), site.payload["start"])
-        candidates = [c for c in _weaker(mention.claim) if proven_inconsistent(c)]
+        # Prefer small edits: the closest few values that are provably wrong. A smaller statistic
+        # only raises p, so once one is wrong the rest are too.
+        weaker = _weaker(mention.claim)
+        first = bisect_left(weaker, True, key=_plainly_wrong)
+        candidates = weaker[first : first + 12]
         if not candidates:
             return None
-        # Prefer small edits: the closest few values that are provably wrong.
-        claim = rng.choice(candidates[:12])
+        claim = rng.choice(candidates)
         recomputed = check_p(claim).recomputed
         raw = doc.leaf(mention.leaf_id).text[slice(*mention.stat_span)]
         lead = raw[: len(raw) - len(raw.lstrip("-−– "))]
@@ -84,6 +88,11 @@ class StatPMismatch(Operator):
                 "original": before.raw,
             },
         )
+
+
+def _plainly_wrong(claim: StatClaim) -> bool:
+    """Provably inconsistent, and not so near .05 that it would round back to it."""
+    return proven_inconsistent(claim) and check_p(claim).recomputed >= ALPHA + 0.01
 
 
 def _stat_at(leaf: Leaf, start: int) -> StatMention:

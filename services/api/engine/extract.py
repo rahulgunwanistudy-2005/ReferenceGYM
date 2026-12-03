@@ -69,7 +69,7 @@ _PEOPLE = (
 )
 _INT = r"(?P<n>\d{1,3}(?:,\d{3})+|\d{2,6})"
 _SAMPLE = re.compile(
-    rf"(?:(?<![A-Za-z])[Nn]\s*=\s*{_INT}(?![.\d])"
+    rf"(?<![×x*]\s)(?:(?<![A-Za-z])[Nn]\s*=\s*{_INT}(?![.\d])"
     rf"|{_INT.replace('?P<n>', '?P<m>')}\s+(?!million|billion|thousand)(?:[\w-]+\s+){{0,3}}?(?P<noun>{_PEOPLE})\b)"
 )
 

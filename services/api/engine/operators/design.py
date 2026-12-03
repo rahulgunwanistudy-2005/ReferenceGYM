@@ -90,13 +90,17 @@ class OmitSampleSize(PatternOmission):
     severity: ClassVar[Severity] = 2
     roles = frozenset({"methods", "results"})
     pattern = re.compile(
-        r"sample[- ]size (?:was|calculat|estimat|determin|requir|of \d+ (?:was|is) (?:need|requir))|"
-        r"(?:required|minimum|estimated|calculated|necessary|target) sample(?: size)?|power anal|"
-        r"statistical power|G\s?\*\s?Power|a priori power|power of (?:0?\.\d|\d\d)|"
-        r"(?:80|90|95)\s?% power|effect size of 0?\.\d[^.]*(?:power|sample)",
+        # Wide on purpose: anything left over that hints at a calculation would undo the flaw.
+        r"sample[- ]sizes?\b|(?:required|minimum|target|necessary|adequate) (?:sample|number)|"
+        r"\bpower(?:ed)? (?:anal|calc|of|to)|statistical power|G\s?\*?\s?Power|a priori|\d\s?% power|"
+        r"Cochran|Yamane|Slovin|Krejcie|Raosoft|OpenEpi|Epi ?Info|margin of error|rule of thumb|"
+        r"effect size (?:of|was set)|(?:drop-?out|attrition|non-?response) rate|this requirement|"
+        r"(?:observations|participants|cases|events) (?:per|for each) (?:predictor|variable|item)|"
+        r"participant-to-item|exceed\w* (?:the|this) (?:minimum|required)|"
+        r"^(?:The|This) calculation\b|^Assuming\b|confidence level",
         re.I,
     )
-    max_sentences = 4
+    max_sentences = 6
     rationale = (
         "The paper tests hypotheses on this sample but never says how its size was chosen: no "
         "calculation, no target and no power analysis."
@@ -106,6 +110,12 @@ class OmitSampleSize(PatternOmission):
         "Methods for “sample size” or “power”. If neither is there, ask what effect the study could "
         "have detected."
     )
+
+    def applicable(self, doc: Doc) -> list[Site]:
+        """A sentence that says no calculation was made is honest; removing it plants nothing."""
+        admits = re.compile(r"\b(?:no|not|without)\b", re.I)
+        sites = super().applicable(doc)
+        return [s for s in sites if not any(admits.search(doc.leaf(x).text) for x in s.leaf_ids)]
 
     def claim(self, doc: Doc) -> Leaf | None:
         tests = re.compile(r"\bp\s*[<=>]\s*0?\.\d|statistically significant", re.I)
@@ -161,6 +171,10 @@ _HEDGE = re.compile(
     r"\b(not|no|whether|may|might|could|hypothes\w+|if|previous|prior|et al|studies have|non)\b",
     re.I,
 )
+# A sentence that cites someone is about their finding, not this study's.
+_CITATION = re.compile(
+    r"\[\d|\(\D{2,60}\b(?:19|20)\d\d[a-z]?\)|\btheor(?:y|ies)\b|\bmodel, in which\b", re.I
+)
 
 
 def _causal_phrase(m: re.Match[str]) -> str:
@@ -202,6 +216,7 @@ class CausalOverclaim(Operator):
             if len(_ASSOCIATIONAL.findall(x.text)) == 1
             and not _CAUSAL.search(x.text)
             and not _HEDGE.search(x.text)
+            and not _CITATION.search(x.text)
         ]
 
     def mutate(self, doc: Doc, site: Site, rng: Random) -> Mutation | None:

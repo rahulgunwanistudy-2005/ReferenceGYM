@@ -15,15 +15,23 @@ _ORDINALS = ("First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh")
 _ORDINAL = re.compile(rf"^({'|'.join(_ORDINALS)})(?=ly,|,|\s)")
 
 
+def _whole(leaf: Leaf) -> bool:
+    """A real sentence, not a fragment left by an abbreviation the splitter misread."""
+    return bool(re.match(r"[A-Z]", leaf.text)) and leaf.text.rstrip()[-1:] in ".!?])”"
+
+
 def _removable(doc: Doc, gone: set[str]) -> bool:
     """False when a paragraph would empty out or the next sentence points back at the gap."""
     for leaf_id in gone:
         siblings = [x for x in doc.leaves if x.block == doc.leaf(leaf_id).block]
         if all(x.id in gone for x in siblings):
             return False
-        after = siblings[siblings.index(doc.leaf(leaf_id)) + 1 :]
-        following = next((x for x in after if x.id not in gone), None)
+        here = siblings.index(doc.leaf(leaf_id))
+        following = next((x for x in siblings[here + 1 :] if x.id not in gone), None)
         if following is not None and _BACK_REFERENCE.match(following.text):
+            return False
+        around = (*siblings[max(0, here - 1) : here + 1], *([following] if following else []))
+        if not all(_whole(x) for x in around):
             return False
     return True
 

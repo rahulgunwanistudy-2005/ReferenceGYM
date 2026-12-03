@@ -51,9 +51,9 @@ class PracticeItem:
 
     @property
     def minutes(self) -> int:
-        """Reading time at 220 words a minute plus two minutes per flaw."""
+        """Reading time at 220 words a minute plus ten to write. It must not hint at the flaw count."""
         words = sum(len(x.text.split()) for x in self.doc.leaves if x.kind != "cell")
-        return round(words / 220 + 2 * len(self.flaws))
+        return round(words / 220 + 10)
 
 
 def _candidates(doc: Doc, rng: Random) -> list[tuple[str, Site]]:
