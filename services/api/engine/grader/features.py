@@ -108,13 +108,10 @@ def topic_hits(operator: str, text: str) -> int:
 
 def _near(flaw: Flaw, comment: Comment, doc: Doc) -> bool:
     """Same paragraph, or for an omission anywhere in the same part of the paper."""
-    home = doc.leaf(flaw.leaf_id)
-    for leaf_id in comment.leaf_ids:
-        if leaf_id in doc:
-            leaf = doc.leaf(leaf_id)
-            if leaf.block == home.block or (flaw.omission and leaf.role == home.role):
-                return True
-    return False
+    homes = [doc.leaf(x) for x in ([a for a, _ in flaw.gaps] or [flaw.leaf_id])]
+    blocks, roles = {h.block for h in homes}, {h.role for h in homes if flaw.omission}
+    pinned = [doc.leaf(x) for x in comment.leaf_ids if x in doc]
+    return any(x.block in blocks or x.role in roles for x in pinned)
 
 
 def _quoted(flaw: Flaw, text: str, doc: Doc) -> bool:

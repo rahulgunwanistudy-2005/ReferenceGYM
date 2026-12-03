@@ -16,7 +16,8 @@ MAX_PER_SECTION = 2
 class Flaw:
     """One ledger entry. `leaf_id` + [start, end) locates it in the seeded paper.
 
-    For a deletion the span is empty and sits at the end of the leaf before the gap.
+    For a deletion the span is empty and sits at the end of the leaf before the last gap, and
+    `gaps` lists every removed run of text with the leaf it used to follow.
     """
 
     id: str
@@ -34,7 +35,7 @@ class Flaw:
     coach: str
     evidence: dict[str, Any]
     slots: dict[str, Any]
-    gap_leaf_ids: tuple[str, ...] = ()
+    gaps: tuple[tuple[str, str], ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -118,24 +119,37 @@ def prove_all(
         mutations = survivors
 
 
-def _locate(original: Doc, doc: Doc, mutation: Mutation) -> tuple[str, int, int]:
+def _gaps(original: Doc, doc: Doc, mutation: Mutation) -> tuple[tuple[str, str], ...]:
+    """(leaf before the gap, removed text) for every run of deleted sentences."""
+    removed: dict[str, list[str]] = {}
+    for edit in sorted(mutation.edits, key=lambda e: original.position(e.leaf_id)):
+        if edit.delete:
+            before = original.leaves[: original.position(edit.leaf_id)]
+            anchor = next(x.id for x in reversed(before) if x.id in doc)
+            removed.setdefault(anchor, []).append(original.leaf(edit.leaf_id).text)
+    return tuple((anchor, " ".join(texts)) for anchor, texts in removed.items())
+
+
+def _locate(
+    doc: Doc, mutation: Mutation, gaps: tuple[tuple[str, str], ...]
+) -> tuple[str, int, int]:
+    if gaps:
+        end = len(doc.leaf(gaps[-1][0]).text)
+        return gaps[-1][0], end, end
     edit = mutation.edits[0]
-    if not edit.delete:
-        return edit.leaf_id, edit.start, edit.start + len(edit.text)
-    before = original.leaves[: original.position(edit.leaf_id)]
-    anchor = next(x for x in reversed(before) if x.id in doc)
-    return anchor.id, len(anchor.text), len(anchor.text)
+    return edit.leaf_id, edit.start, edit.start + len(edit.text)
 
 
 def _flaw(original: Doc, doc: Doc, mutation: Mutation, result: OracleResult, number: int) -> Flaw:
     op = OPERATORS[mutation.operator]
-    leaf_id, start, end = _locate(original, doc, mutation)
+    gaps = _gaps(original, doc, mutation)
+    leaf_id, start, end = _locate(doc, mutation, gaps)
     return Flaw(
         id=f"f{number}", operator=op.id, title=op.title, flaw_class=op.flaw_class,
         severity=op.severity, omission=op.omission, leaf_id=leaf_id, start=start, end=end,
         before=mutation.before, after=mutation.after, rationale=mutation.rationale,
         coach=op.coach(mutation), evidence=result.evidence, slots=mutation.slots,
-        gap_leaf_ids=tuple(e.leaf_id for e in mutation.edits if e.delete),
+        gaps=gaps,
     )  # fmt: skip
 
 
@@ -146,7 +160,7 @@ def build(doc: Doc, seed: int) -> PracticeItem | None:
     seeded, results = prove_all(doc, mutations)
     if len(results) < MIN_FLAWS:
         return None
-    results.sort(key=lambda r: doc.position(r[0].leaf_ids[0]))
+    results.sort(key=lambda r: max(doc.position(x) for x in r[0].leaf_ids))
     flaws = tuple(_flaw(doc, seeded, m, r, i) for i, (m, r) in enumerate(results, 1))
     return PracticeItem(doc.meta.pmcid.lower(), seed, doc, seeded, flaws, rejected)
 

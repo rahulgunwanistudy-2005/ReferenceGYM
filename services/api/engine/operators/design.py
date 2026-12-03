@@ -126,12 +126,16 @@ class OmitCausalCaveat(PatternOmission):
     id = "OMIT_CAUSAL_CAVEAT"
     title = "The paper never admits its design cannot show cause"
     severity: ClassVar[Severity] = 2
-    roles = frozenset({"discussion", "other", "abstract", "results"})
+    # The whole paper is searched: a caveat anywhere would make this flaw unfair.
+    roles = frozenset({"abstract", "introduction", "methods", "results", "discussion", "other"})
     pattern = re.compile(
         r"cross[- ]sectional[^.]*(?:caus|tempor|direction|infer)|"
-        r"(?:caus|temporal)\w*[^.]*(?:cannot|can not|could not|can't|limit|preclud|prevent|not be|"
+        r"\b(?:caus|temporal)\w*[^.]*(?:cannot|can not|could not|can't|limit|preclud|prevent|not be|"
         r"unable|impossible|difficult|caution)|"
-        r"(?:cannot|can not|could not|limit\w*|preclud\w*|prevent\w*|unable|caution)[^.]*\bcaus(?:al|ality|ation|e)",
+        r"(?:cannot|can not|could not|limit\w*|preclud\w*|prevent\w*|unable|caution|rather than|"
+        r"not (?:be )?(?:\w+ )?(?:as|establish|imply|show|demonstrate|support|allow|permit))"
+        r"[^.]*\bcaus(?:al|ally|ality|ation|e|es)\b|reverse caus|"
+        r"(?:association|correlation)s?[^.]{0,30}(?:not|rather than|instead of)[^.]{0,20}caus",
         re.I,
     )
     max_sentences = 3

@@ -9,11 +9,11 @@ Stage 1 matcher on held-out phrasings. Comments are synthetic (written for this 
 | Measure | Value |
 |---|---|
 | generated | 2026-12-03 |
-| train_pairs | 7266 |
-| test_pairs | 2880 |
-| test_labels | `{"caught": 360, "partial": 157, "missed": 2363}` |
-| by_label | `{"missed": {"n": 2363, "recall": 0.868, "precision": 0.997}, "partial": {"n": 157, "recall": 0.924, "precision": 0.338}, "caught": {"n": 360, "recall": 0.956, "precision": 0.873}}` |
+| train_pairs | 7150 |
+| test_pairs | 2835 |
+| test_labels | `{"caught": 357, "partial": 155, "missed": 2323}` |
+| by_label | `{"missed": {"n": 2323, "recall": 0.869, "precision": 0.996}, "partial": {"n": 155, "recall": 1.0, "precision": 0.361}, "caught": {"n": 357, "recall": 0.955, "precision": 0.902}}` |
 | sure_threshold | 0.95 |
 | share_decided_without_llm | 0.786 |
-| accuracy_when_sure | 0.988 |
-| accuracy_all | 0.882 |
+| accuracy_when_sure | 0.986 |
+| accuracy_all | 0.887 |

@@ -21,8 +21,8 @@ def test_items_are_reproducible_and_every_flaw_can_be_located(seed: int) -> None
         assert flaw.evidence
         if flaw.omission:
             assert flaw.start == flaw.end
-            assert all(x not in item.doc for x in flaw.gap_leaf_ids)
-            assert flaw.before not in item.doc.text()
+            assert flaw.gaps[-1][0] == flaw.leaf_id
+            assert all(a in item.doc and t not in item.doc.text() for a, t in flaw.gaps)
         else:
             assert flaw.after == leaf.text != flaw.before
 
