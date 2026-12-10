@@ -3,6 +3,7 @@
 import re
 from collections.abc import Callable
 from dataclasses import replace
+from functools import lru_cache
 from itertools import pairwise
 from typing import Any
 
@@ -17,7 +18,10 @@ from engine.grader.matcher import LABELS, Matcher, load_matcher
 from engine.grader.sanitize import REMOVED, clean, defuse
 from engine.grader.scoring import score
 from engine.grader.types import Comment, FlawGrade, Scorecard, Verdict
+from engine.operators import OPERATORS
 
+_WORD = re.compile(r"\w+")
+_EMPTY_QUOTES = re.compile(r"[\"“”‘’'(\[]\W*[\"“”‘’')\]]")
 PARTIAL, CAUGHT = LABELS.index("partial"), LABELS.index("caught")
 Progress = Callable[[str, dict[str, Any]], None]
 
@@ -26,10 +30,60 @@ def _ignore(stage: str, detail: dict[str, Any]) -> None:
     return None
 
 
-def prepare(comments: list[Comment]) -> list[Comment]:
-    """Cleaned comments, without any that were nothing but instructions to the grader."""
+COPIED_RUN = 6
+CHECKLIST_KINDS = 7
+
+
+def _shingles(words: list[str]) -> set[tuple[str, ...]]:
+    return {tuple(words[i : i + COPIED_RUN]) for i in range(len(words) - COPIED_RUN + 1)}
+
+
+@lru_cache(maxsize=64)
+def _paper_shingles(doc: Doc) -> frozenset[tuple[str, ...]]:
+    return frozenset(s for leaf in doc.leaves for s in _shingles(_WORD.findall(leaf.text.lower())))
+
+
+def own_words(doc: Doc, comment: Comment) -> Comment:
+    """Move any run of six or more words copied from the paper out of the text and into the quote.
+
+    Copied text still shows where the comment points, but only the reviewer's own words are read
+    for what they say is wrong.
+    """
+    tokens = list(_WORD.finditer(comment.text))
+    words = [t.group().lower() for t in tokens]
+    paper = _paper_shingles(doc)
+    copied = [False] * len(tokens)
+    for i in range(len(tokens) - COPIED_RUN + 1):
+        if tuple(words[i : i + COPIED_RUN]) in paper:
+            copied[i : i + COPIED_RUN] = [True] * COPIED_RUN
+    if not any(copied):
+        return comment
+    spans: list[tuple[int, int]] = []
+    for i, token in enumerate(tokens):
+        if copied[i] and i and copied[i - 1]:
+            spans[-1] = (spans[-1][0], token.end())
+        elif copied[i]:
+            spans.append((token.start(), token.end()))
+    moved = [comment.text[a:b] for a, b in spans]
+    text, last = "", 0
+    for a, b in spans:
+        text, last = text + comment.text[last:a], b
+    text = _EMPTY_QUOTES.sub(" ", text + comment.text[last:])
+    text = re.sub(r"\s+", " ", text).strip(" ,;:")
+    return replace(comment, text=text, quote=f"{comment.quote} {' '.join(moved)}".strip())
+
+
+def prepare(comments: list[Comment], doc: Doc | None = None) -> list[Comment]:
+    """Cleaned comments in the reviewer's own words, without any that only instruct the grader."""
     cleaned = [replace(c, text=clean(c.text), quote=clean(c.quote)) for c in comments]
+    if doc is not None:
+        cleaned = [own_words(doc, c) for c in cleaned]
     return [c for c in cleaned if defuse(c.text).replace(REMOVED, "").strip()]
+
+
+def is_checklist(text: str) -> bool:
+    """Naming most kinds of flaw at once is a list of guesses, not a finding."""
+    return sum(topic_hits(op, text) > 0 for op in OPERATORS) >= CHECKLIST_KINDS
 
 
 def _sentences(text: str) -> list[str]:
@@ -87,6 +141,9 @@ class Grader:
                 (FlawGrade(f.id, "missed", reasoning=none, method="matcher"), True) for f in flaws
             ]
         odds = np.array([[self._matcher.probabilities(f, x, doc) for x in parts] for f in flaws])
+        for j, part in enumerate(parts):
+            if is_checklist(part.text):
+                odds[:, j] = np.eye(len(LABELS))[LABELS.index("missed")]
         caught = odds[:, :, CAUGHT]
         owner = np.where(
             caught.max(axis=0) >= self._matcher.sure["caught"], caught.argmax(axis=0), -1
@@ -124,7 +181,7 @@ class Grader:
         comments: list[Comment],
         progress: Progress = _ignore,
     ) -> Scorecard:
-        comments = prepare(comments)
+        comments = prepare(comments, doc)
         calls_before = len(self._judge.calls) if self._judge else 0
         progress("matching", {"comments": len(comments), "flaws": len(flaws)})
         first = self._stage_one(doc, flaws, comments)

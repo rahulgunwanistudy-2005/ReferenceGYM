@@ -9,7 +9,7 @@ from engine.builder import Flaw, PracticeItem, build
 from engine.grader import Comment, Grader
 from engine.grader.extras import classify
 from engine.grader.judge import Judge, JudgeVerdict
-from engine.grader.pipeline import prepare
+from engine.grader.pipeline import is_checklist, own_words, prepare
 from engine.grader.sanitize import MAX_REVIEW_CHARS, clean, defuse, quote_exists
 from engine.grader.scoring import score
 from engine.grader.types import ExtraComment, FlawGrade
@@ -184,6 +184,43 @@ def test_one_long_comment_can_catch_two_flaws() -> None:
     card = Grader().grade(practice.doc, practice.flaws, [Comment("c", text)])
     verdicts = {g.flaw_id: g.verdict for g in card.grades}
     assert verdicts[flaw.id] == verdicts[other.id] == "caught"
+
+
+STUFFED = (
+    "The p-value does not match the test statistic, the sample size is inconsistent, a percentage is "
+    "wrong, the claim is causal, randomisation is not described, the abstract contradicts the results, "
+    "an outcome is missing, there is no power calculation and the limitations are incomplete."
+)
+
+
+def test_naming_every_kind_of_flaw_earns_nothing() -> None:
+    practice = item()
+    assert is_checklist(STUFFED)
+    pinned = [Comment(f"c{i}", STUFFED, (f.leaf_id,)) for i, f in enumerate(practice.flaws)]
+    card = Grader().grade(practice.doc, practice.flaws, pinned)
+    assert {g.verdict for g in card.grades} == {"missed"}
+    assert card.score == 0
+
+
+def test_only_the_reviewers_own_words_are_read() -> None:
+    practice = item()
+    sentence = practice.doc.leaf(practice.flaws[0].leaf_id).text
+    comment = own_words(
+        practice.doc, Comment("c", f"They write “{sentence}” but the design is weak.")
+    )
+    assert comment.text == "They write but the design is weak."
+    assert sentence.rstrip(".") in comment.quote
+    assert own_words(practice.doc, Comment("c", "n = 205 here but 182 later.")).quote == ""
+
+
+def test_pasting_the_paper_back_earns_no_catch() -> None:
+    practice = item()
+    copied = [
+        Comment(f"c{i}", practice.doc.leaf(f.leaf_id).text, (f.leaf_id,))
+        for i, f in enumerate(practice.flaws)
+    ]
+    card = Grader().grade(practice.doc, practice.flaws, copied)
+    assert all(g.verdict != "caught" for g in card.grades)
 
 
 def test_an_empty_review_scores_zero() -> None:
