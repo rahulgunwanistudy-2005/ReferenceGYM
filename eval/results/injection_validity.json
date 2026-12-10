@@ -1,0 +1,62 @@
+{
+  "generated": "2026-12-10",
+  "what": "Every planted flaw re-proved by its oracle on the final seeded paper, and the same oracle run on the unchanged published paper, where it must not fire. Rebuilds use the stored seed and must reproduce each paper exactly.",
+  "papers": 34,
+  "papers_rebuilt_identically": 34,
+  "flaws": 155,
+  "flaws_proven": 155,
+  "oracle_fired_on_unchanged_paper": 0,
+  "candidate_edits_rejected_by_oracles": 23,
+  "by_operator": {
+    "STAT_P_MISMATCH": {
+      "planted": 18,
+      "proven": 18,
+      "false_fires": 0
+    },
+    "GRIM_IMPOSSIBLE_MEAN": {
+      "planted": 0,
+      "proven": 0,
+      "false_fires": 0
+    },
+    "N_MISMATCH": {
+      "planted": 29,
+      "proven": 29,
+      "false_fires": 0
+    },
+    "PERCENT_COUNT_MISMATCH": {
+      "planted": 33,
+      "proven": 33,
+      "false_fires": 0
+    },
+    "OMIT_RANDOMIZATION": {
+      "planted": 6,
+      "proven": 6,
+      "false_fires": 0
+    },
+    "OMIT_SAMPLE_SIZE": {
+      "planted": 11,
+      "proven": 11,
+      "false_fires": 0
+    },
+    "OMIT_CAUSAL_CAVEAT": {
+      "planted": 12,
+      "proven": 12,
+      "false_fires": 0
+    },
+    "SELECTIVE_OUTCOME": {
+      "planted": 2,
+      "proven": 2,
+      "false_fires": 0
+    },
+    "CAUSAL_OVERCLAIM": {
+      "planted": 30,
+      "proven": 30,
+      "false_fires": 0
+    },
+    "ABSTRACT_RESULTS_CONTRADICTION": {
+      "planted": 14,
+      "proven": 14,
+      "false_fires": 0
+    }
+  }
+}

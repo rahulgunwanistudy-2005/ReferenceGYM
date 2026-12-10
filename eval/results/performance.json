@@ -1,0 +1,18 @@
+{
+  "generated": "2026-12-10",
+  "what": "Wall-clock time on the development machine. Grading here is the local matcher only; a review with close calls also waits for the AI judge, which this does not measure.",
+  "machine": "arm64, Python 3.12.11",
+  "grade_one_review": {
+    "reviews": 170,
+    "median_ms": 2.6,
+    "p95_ms": 5.1,
+    "max_ms": 7.5
+  },
+  "build_one_paper": {
+    "papers": 34,
+    "median_ms": 55.7,
+    "p95_ms": 90.9,
+    "max_ms": 92.7
+  },
+  "llm_cost_per_review_without_judge_usd": 0
+}

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-03",
+  "generated": "2026-12-10",
   "what": "Whole simulated reviews graded by the local matcher alone, with no AI judge. Wordings were held out of training. Comments are synthetic.",
   "reviews": 408,
   "flaw_verdicts": 1860,
