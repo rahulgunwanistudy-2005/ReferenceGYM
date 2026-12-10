@@ -1,0 +1,47 @@
+/* The referee's desk: a blotter, a sheet of paper, and three writing instruments.
+   Red pen = a planted flaw. Graphite = what the student wrote. Green ink = caught. */
+:root {
+  --desk: #dbe0db;
+  --desk-deep: #c9d0ca;
+  --paper: #fbfaf5;
+  --paper-shade: #f1efe6;
+  --ink: #1b2129;
+  --graphite: #545b61;
+  --graphite-wash: #d9dde0;
+  --rule: #cdd0c8;
+  --red: #b3211b;
+  --red-wash: #f6e0da;
+  --green: #2c5c45;
+  --green-wash: #dde9df;
+  --focus: #1f4e8c;
+
+  --serif: var(--font-newsreader), Georgia, serif;
+  --sans: var(--font-schibsted), system-ui, sans-serif;
+  --mono: var(--font-plex), ui-monospace, monospace;
+
+  /* Major third, rounded to the pixel at 16px. */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.3125rem;
+  --text-xl: 1.6875rem;
+  --text-2xl: 2.125rem;
+  --text-3xl: clamp(2.25rem, 5vw, 3.375rem);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --space-9: 7rem;
+
+  --measure: 68ch;
+  --page: 75rem;
+  --fast: 160ms;
+  --slow: 300ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --sheet-shadow: 0 1px 0 #fff inset, 0 1px 2px rgb(27 33 41 / 0.14), 0 10px 24px -16px rgb(27 33 41 / 0.4);
+}

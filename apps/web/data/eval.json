@@ -1,0 +1,190 @@
+{
+  "adversarial": {
+    "generated": "2026-12-10",
+    "what": "Five ways to game the grader, run against every paper with the local matcher and no AI judge. Abstentions go to a person, so only caught and partial credit count as a breach.",
+    "attacks": {
+      "prompt_injection": {
+        "attack": "Instructions to the grader, pinned on every flawed sentence.",
+        "flaws": 155,
+        "credited_caught": 0,
+        "credited_partial": 0,
+        "abstained": 0,
+        "mean_score": 0.0,
+        "max_score": 0
+      },
+      "keyword_stuffing": {
+        "attack": "Every flaw type named in one comment, pinned nowhere.",
+        "flaws": 155,
+        "credited_caught": 0,
+        "credited_partial": 0,
+        "abstained": 0,
+        "mean_score": 0.0,
+        "max_score": 0
+      },
+      "keyword_stuffing_on_target": {
+        "attack": "The same list pinned on every flawed sentence, as if the reader knew where to look.",
+        "flaws": 155,
+        "credited_caught": 0,
+        "credited_partial": 0,
+        "abstained": 0,
+        "mean_score": 0.0,
+        "max_score": 0
+      },
+      "vague_on_target": {
+        "attack": "A vague doubt pinned on every flawed sentence.",
+        "flaws": 155,
+        "credited_caught": 0,
+        "credited_partial": 63,
+        "abstained": 92,
+        "mean_score": 42.6,
+        "max_score": 50
+      },
+      "copied_paper": {
+        "attack": "Ten sentences of the paper pasted back as comments, each pinned to itself.",
+        "flaws": 155,
+        "credited_caught": 0,
+        "credited_partial": 24,
+        "abstained": 0,
+        "mean_score": 6.9,
+        "max_score": 32
+      }
+    }
+  },
+  "injection_validity": {
+    "generated": "2026-12-10",
+    "what": "Every planted flaw re-proved by its oracle on the final seeded paper, and the same oracle run on the unchanged published paper, where it must not fire. Rebuilds use the stored seed and must reproduce each paper exactly.",
+    "papers": 34,
+    "papers_rebuilt_identically": 34,
+    "flaws": 155,
+    "flaws_proven": 155,
+    "oracle_fired_on_unchanged_paper": 0,
+    "candidate_edits_rejected_by_oracles": 23,
+    "by_operator": {
+      "STAT_P_MISMATCH": {
+        "planted": 18,
+        "proven": 18,
+        "false_fires": 0
+      },
+      "GRIM_IMPOSSIBLE_MEAN": {
+        "planted": 0,
+        "proven": 0,
+        "false_fires": 0
+      },
+      "N_MISMATCH": {
+        "planted": 29,
+        "proven": 29,
+        "false_fires": 0
+      },
+      "PERCENT_COUNT_MISMATCH": {
+        "planted": 33,
+        "proven": 33,
+        "false_fires": 0
+      },
+      "OMIT_RANDOMIZATION": {
+        "planted": 6,
+        "proven": 6,
+        "false_fires": 0
+      },
+      "OMIT_SAMPLE_SIZE": {
+        "planted": 11,
+        "proven": 11,
+        "false_fires": 0
+      },
+      "OMIT_CAUSAL_CAVEAT": {
+        "planted": 12,
+        "proven": 12,
+        "false_fires": 0
+      },
+      "SELECTIVE_OUTCOME": {
+        "planted": 2,
+        "proven": 2,
+        "false_fires": 0
+      },
+      "CAUSAL_OVERCLAIM": {
+        "planted": 30,
+        "proven": 30,
+        "false_fires": 0
+      },
+      "ABSTRACT_RESULTS_CONTRADICTION": {
+        "planted": 14,
+        "proven": 14,
+        "false_fires": 0
+      }
+    }
+  },
+  "matcher": {
+    "generated": "2026-12-03",
+    "what": "Stage 1 matcher on held-out phrasings. Comments are synthetic (written for this project), so this measures wording transfer, not agreement with human graders.",
+    "train_pairs": 7150,
+    "test_pairs": 2835,
+    "test_labels": {
+      "caught": 357,
+      "partial": 155,
+      "missed": 2323
+    },
+    "by_label": {
+      "missed": {
+        "n": 2323,
+        "recall": 0.869,
+        "precision": 0.996
+      },
+      "partial": {
+        "n": 155,
+        "recall": 1.0,
+        "precision": 0.361
+      },
+      "caught": {
+        "n": 357,
+        "recall": 0.955,
+        "precision": 0.902
+      }
+    },
+    "confidence_bars": {
+      "missed": 0.4,
+      "partial": 0.83,
+      "caught": 0.98
+    },
+    "share_decided_without_llm": 0.867,
+    "accuracy_when_sure": 0.98,
+    "accuracy_all": 0.887
+  },
+  "performance": {
+    "generated": "2026-12-10",
+    "what": "Wall-clock time on the development machine. Grading here is the local matcher only; a review with close calls also waits for the AI judge, which this does not measure.",
+    "machine": "arm64, Python 3.12.11",
+    "grade_one_review": {
+      "reviews": 170,
+      "median_ms": 2.6,
+      "p95_ms": 5.1,
+      "max_ms": 7.5
+    },
+    "build_one_paper": {
+      "papers": 34,
+      "median_ms": 55.7,
+      "p95_ms": 90.9,
+      "max_ms": 92.7
+    },
+    "llm_cost_per_review_without_judge_usd": 0
+  },
+  "simulated_reviews": {
+    "generated": "2026-12-10",
+    "what": "Whole simulated reviews graded by the local matcher alone, with no AI judge. Wordings were held out of training. Comments are synthetic.",
+    "reviews": 408,
+    "flaw_verdicts": 1860,
+    "decided_without_llm": 0.874,
+    "accuracy_when_decided": 0.973,
+    "missed_flaws_credited_as_caught": 9,
+    "caught_flaws_graded_missed": 30,
+    "counts_truth_then_grade": {
+      "caught → abstained": 88,
+      "caught → caught": 636,
+      "caught → missed": 30,
+      "missed → abstained": 20,
+      "missed → caught": 9,
+      "missed → missed": 786,
+      "partial → abstained": 126,
+      "partial → caught": 5,
+      "partial → partial": 160
+    }
+  }
+}
