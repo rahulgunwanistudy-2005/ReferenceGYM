@@ -49,6 +49,14 @@ const results = evalJson as unknown as {
   };
   adversarial: { generated: string; attacks: Record<string, Attack> };
   performance: { generated: string; machine: string; grade_one_review: Timing; build_one_paper: Timing };
+  ai_baseline?: {
+    generated: string;
+    papers: number;
+    reviewers: Record<
+      string,
+      { recall: number | null; recall_on_omissions: number | null; recall_on_other_flaws: number | null; cost_usd: number }
+    >;
+  };
 };
 
 const HOW: Record<string, string> = {
@@ -76,6 +84,44 @@ const ATTACK_NAMES: Record<string, string> = {
 };
 
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
+const share = (x: number | null) => (x === null ? "None to find" : `${Math.round(x * 100)}%`);
+
+function AiBaseline({ study }: { study: NonNullable<typeof results.ai_baseline> }) {
+  return (
+    <section className={styles.section}>
+      <h2>AI reviewers on the same papers</h2>
+      <p className={styles.note}>
+        Each model read every one of the {study.papers} seeded papers blind and wrote a review. Its comments went
+        through the same grader as a student’s.
+      </p>
+      <div className={styles.scroll} tabIndex={0} role="region" aria-label="AI reviewer recall">
+        <table className={styles.table}>
+          <thead>
+            <tr>
+              <th scope="col">Reviewer</th>
+              <th scope="col">Recall</th>
+              <th scope="col">On things left out</th>
+              <th scope="col">On everything else</th>
+              <th scope="col">Cost</th>
+            </tr>
+          </thead>
+          <tbody>
+            {Object.entries(study.reviewers).map(([name, r]) => (
+              <tr key={name}>
+                <th scope="row">{name}</th>
+                <td>{share(r.recall)}</td>
+                <td>{share(r.recall_on_omissions)}</td>
+                <td>{share(r.recall_on_other_flaws)}</td>
+                <td>US${r.cost_usd.toFixed(2)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <Source study="ai_baseline" generated={study.generated} />
+    </section>
+  );
+}
 
 function Figure({ value, children }: { value: string; children: React.ReactNode }) {
   return (
@@ -226,6 +272,8 @@ export default function Proof() {
         <Source study="adversarial" generated={adv.generated} />
       </section>
 
+      {results.ai_baseline && <AiBaseline study={results.ai_baseline} />}
+
       <section className={styles.section}>
         <h2>Speed</h2>
         <div className={styles.figures}>
@@ -245,10 +293,12 @@ export default function Proof() {
             <strong>Agreement with human markers.</strong> Two people label graded reviews blind to the grader’s
             verdict; we will report Cohen’s kappa between them and between each and the grader.
           </li>
-          <li>
-            <strong>AI reviewers on the same papers.</strong> The same papers reviewed by AI models, graded by the same
-            grader, flaw by flaw. Until it has run, the “You and the AI” page says so rather than guess.
-          </li>
+          {!results.ai_baseline && (
+            <li>
+              <strong>AI reviewers on the same papers.</strong> The same papers reviewed by AI models, graded by the
+              same grader, flaw by flaw. Until it has run, the “You and the AI” page says so rather than guess.
+            </li>
+          )}
           <li>
             <strong>Whether practice helps.</strong> Recall on a student’s first paper against their fifth. It needs
             real students, so it waits for a pilot.
