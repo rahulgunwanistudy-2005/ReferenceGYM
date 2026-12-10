@@ -63,8 +63,9 @@ export default function Limits() {
         </li>
         <li>
           Your comments are stored so they can be graded and shown back to you. When a close call goes to the AI
-          judge, your comments and the flaw they might match are sent to Google’s Gemini API. On Google’s free tier,
-          Google may use what it receives to improve its products.
+          judge, your comments and the flaw they might match are sent to an AI provider: Google’s Gemini API first,
+          then Groq or OpenRouter if Gemini is busy. These are free tiers, and their providers may keep or use what
+          they receive.
         </li>
         <li>Don’t write personal information into a review.</li>
       </ul>

@@ -18,12 +18,16 @@ services:
         sync: false
       - key: GEMINI_API_KEY
         sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
       - key: WEB_ORIGIN
         sync: false
       - key: ADMIN_TOKEN
         generateValue: true
-      - key: JUDGE_MODEL
-        value: gemini-4-hydrogen
+      - key: JUDGE_MODELS
+        value: "gemini:gemini-4-hydrogen, groq:openai/gpt-oss-120b, openrouter:google/gemma-4-31b-it:free"
       - key: LLM_DAILY_CALLS
         value: "1500"
       - key: SECURE_COOKIES

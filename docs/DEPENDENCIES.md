@@ -6,9 +6,23 @@ Checked on Dec 3, 2026 against provider documentation; re-checked Dec 10.
 
 | Use | Model id | Provider |
 | --- | --- | --- |
-| Judge (default) | `gemini-4-hydrogen` | Google Gemini API |
-| Blind AI reviewers | `gemini-4-hydrogen`, `gemini-4-neon` | Google Gemini API |
-| Alternate adapter | `claude-opus-5-5` | Anthropic API |
+| Judge, first choice | `gemini-4-hydrogen` | Google Gemini API |
+| Judge, first fallback | `openai/gpt-oss-120b` | Groq |
+| Judge, second fallback | `google/gemma-4-31b-it:free` | OpenRouter |
+| Blind AI reviewers | Any of the above | |
+| Optional | Any model on Mistral, a local Ollama, any OpenAI-compatible URL, or `claude-opus-5-5` (paid) | |
+
+Free tiers, as reported on Oct 22, 2026 and re-checked Dec 11 (limits change; the providers' own pages are authoritative):
+
+| Provider | Free allowance | Card |
+| --- | --- | --- |
+| Google Gemini API | Daily quotas per model, shown in AI Studio | No |
+| Groq | `openai/gpt-oss-120b`: 30 requests a minute, 1,000 a day, 8,000 tokens a minute, 200,000 a day | No |
+| OpenRouter `:free` models | 20 requests a minute, 50 a day (1,000 a day after a one-off $10 credit purchase). The list of free models rotates | No |
+| Mistral | Free experiment tier with rate limits | No |
+| Ollama | Runs on your own machine, no limits | – |
+
+Groq's 8,000 tokens a minute is enough for the judge (one flaw and a short review came to about 700 tokens in a spot check) but not for a blind AI review of a whole paper; use Gemini or OpenRouter for `make baseline`.
 
 - Gemini 4 **ignores** `temperature`, `top_p` and `top_k` ([docs](https://ai.google.dev/gemini-api/docs/whats-new-gemini-4-hydrogen)). Repeatability comes from the response cache, not from sampling settings.
 - `gemini-4-hydrogen` has a free tier. Paid price: $1.50 per million input tokens, $7.50 per million output tokens ([pricing](https://ai.google.dev/gemini-api/docs/pricing)). The free tier may use prompts to improve Google products; the limits page says so.

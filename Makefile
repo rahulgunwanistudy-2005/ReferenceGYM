@@ -2,7 +2,6 @@
 API := services/api
 WEB := apps/web
 PY := cd $(API) && PYTHONPATH=.:../.. .venv/bin/python
-MODELS ?= gemini-4-hydrogen
 
 .PHONY: setup dev api web migrate seed export train eval baseline agreement adaption test check e2e screenshots
 
@@ -38,7 +37,7 @@ eval:
 	$(PY) -m eval.performance
 
 baseline:
-	$(PY) -m eval.ai_baseline --models $(MODELS)
+	$(PY) -m eval.ai_baseline $(if $(MODELS),--models "$(MODELS)")
 
 agreement:
 	$(PY) -m eval.agreement $(abspath $(LABELS))

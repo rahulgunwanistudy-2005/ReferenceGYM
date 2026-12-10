@@ -12,7 +12,7 @@ It is a teaching aid. It is not a judge of real manuscripts, it has never seen a
 | --- | --- | --- |
 | 0. Clean-up | Rules | Always. Runs of six or more words copied from the paper are set aside as quotation. A comment that names seven or more kinds of flaw is treated as a checklist and earns nothing. |
 | 1. Matcher | Logistic regression on hand-built features (lexical overlap with the flaw's before/after text, the operator's vocabulary, whether the comment is pinned to the flawed passage, negation and hedging) | Always. Each verdict has its own confidence bar: 0.98 for caught, 0.83 for partial, 0.40 for missed |
-| 2. Judge | `gemini-4-hydrogen` (Google), structured output | Only when stage 1 is below the bar for its best verdict, and only within the daily call budget |
+| 2. Judge | A chain of free tiers, in order: `gemini-4-hydrogen` (Google), `openai/gpt-oss-120b` (Groq), a free OpenRouter model. Configurable in `JUDGE_MODELS` | Only when stage 1 is below the bar for its best verdict, and only within the daily call budget. A rate-limited provider hands over to the next |
 | 3. Person | The student, or an instructor | When the judge abstains, its quote is not in the review, the key is missing, or the budget is spent |
 
 The judge receives the flaw and the comments as a JSON object and is told the comments are untrusted data. It must copy a quote from the review word for word or abstain; a quote that cannot be found in the review is treated as an abstention.
@@ -45,7 +45,7 @@ All numbers come from scripts in `eval/` and are shown on /proof. The adversaria
 
 ## Fairness and privacy
 
-The grader sees only the comment text and which passages the comments are pinned to. It never sees a name, an email or any account, because there are none. When the judge runs, the flaw description and the comments are sent to Google's Gemini API; the limits page says so before anyone submits.
+The grader sees only the comment text and which passages the comments are pinned to. It never sees a name, an email or any account, because there are none. When the judge runs, the flaw description and the comments are sent to the first available provider in the chain; the review desk links to the limits page, which says so, before anyone submits.
 
 ## Overrides
 

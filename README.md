@@ -19,7 +19,7 @@ Peer review is learned by doing it, and students rarely get to, because nobody k
 
 - **34 real papers**, all CC BY, from psychology, public health, medicine, education and nursing. Each page is watermarked, names the authors and links to the published article.
 - **Ten kinds of planted flaw**, all rule-based: a p-value that doesn't follow from its test statistic, a percentage that doesn't match its count, a sample size that changes between abstract and body, an abstract that reverses a result, a promised outcome never reported, a causal claim in an observational study, and missing randomisation, sample-size justification or causal caveats. An edit is kept only if an oracle proves it in the final paper.
-- **A grader that admits doubt.** A small local model decides most verdicts. Close calls go to Gemini, which must quote the review word for word. When neither is sure, the flaw is marked “needs a human look”, left out of the score, and the student settles it.
+- **A grader that admits doubt.** A small local model decides most verdicts. Close calls go to an AI judge, which must quote the review word for word. The judge is a chain of free tiers: Gemini, then Groq, then OpenRouter, so one rate limit doesn't stop grading. When neither is sure, the flaw is marked “needs a human look”, left out of the score, and the student settles it.
 - **A skill model** rates you per flaw class and picks the paper that trains your weakest one.
 
 More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
@@ -53,27 +53,27 @@ make setup
 make dev
 ```
 
-The site runs on http://localhost:3000 and the API on http://localhost:8000. Without `GEMINI_API_KEY` everything works; close calls go to “needs a human look” instead of the AI judge. Copy [`services/api/.env.example`](services/api/.env.example) to `services/api/.env` to set it.
+The site runs on http://localhost:3000 and the API on http://localhost:8000. Everything works without an AI key; close calls go to “needs a human look” instead of the judge. To turn the judge on, copy [`services/api/.env.example`](services/api/.env.example) to `services/api/.env` and add any free key (Gemini, Groq, OpenRouter or Mistral), or point `OLLAMA_URL` at a local Ollama for a judge with no limits at all.
 
 | Command | What it does |
 | --- | --- |
 | `make check` | Lint, strict types, tests with the 85% coverage floor, site lint, types and unit tests |
 | `make e2e` | The judge path in Chrome on desktop and phone, with axe |
 | `make eval` | Re-runs every published study and refreshes /proof |
-| `make baseline` | Blind AI reviewers on every paper (needs a Gemini key) |
+| `make baseline` | Blind AI reviewers on every paper (needs at least one AI key; waits out rate limits and resumes from its cache) |
 | `make agreement LABELS=labels.json` | Cohen's kappa from the blind labelling page |
 | `make adaption` | Exports comment–flaw pairs as JSONL for training a matcher with Adaption |
 
 ## Deploy
 
-- **API:** Render, from [`render.yaml`](render.yaml). Set `DATABASE_URL`, `GEMINI_API_KEY` and `WEB_ORIGIN` in the dashboard.
+- **API:** Render, from [`render.yaml`](render.yaml). Set `DATABASE_URL`, `WEB_ORIGIN` and at least one of `GEMINI_API_KEY`, `GROQ_API_KEY` or `OPENROUTER_API_KEY` in the dashboard.
 - **Site:** Vercel, root directory `apps/web`. Set `API_URL` to the Render URL and `NEXT_PUBLIC_SITE_URL` to the site's own URL.
 - **Database:** any Postgres; migrations run on start-up.
 - **Keep warm:** set the repository variable `API_URL` and [`.github/workflows/keep-warm.yml`](.github/workflows/keep-warm.yml) pings the API every ten minutes.
 
 ## Built with
 
-- **Google Gemini** (`gemini-4-hydrogen`) is the AI judge for close calls and the blind AI reviewer. The grader works without it, and every call is cached and capped per day.
+- **Google Gemini** (`gemini-4-hydrogen`) is the first choice for the AI judge and the blind AI reviewer. When its free tier is rate limited, the judge moves on to Groq (`openai/gpt-oss-120b`) and OpenRouter's free models; any OpenAI-compatible server, a local Ollama included, can be added in `JUDGE_MODELS`. The grader works with none of them, and every call is cached and capped per day.
 - **Adaption:** `make adaption` exports the grader's training pairs in JSONL for training a custom matcher there. That model has not been trained yet.
 
 ## Licence

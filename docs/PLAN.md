@@ -11,12 +11,12 @@ Deadline: the Devpost header says **Dec 25, 2026, 5:00 pm EST**; the body text s
 | Part | State |
 | --- | --- |
 | Engine: ingestion, ten operators with oracles, builder, renderer | Done. 155 flaws in 34 papers, all proven |
-| Grader: matcher, judge, abstention, override, anti-gaming | Done. The judge path needs `GEMINI_API_KEY` |
+| Grader: matcher, judge, abstention, override, anti-gaming | Done. The judge needs any one free key (Gemini, Groq, OpenRouter, Mistral) or a local Ollama |
 | API, worker, Postgres queue, live progress | Done |
 | Site: landing, papers, desk, scorecard, red pen, you and the AI, progress, proof, limits, labelling | Done |
 | Tests and gates: ruff, mypy strict, pytest (96% engine coverage), eslint, tsc, vitest, Playwright with axe, audits | Done, in CI |
 | Evaluation: injection validity, simulated reviews, adversarial, performance | Done, published on /proof |
-| AI baseline on every paper | Script ready; needs a Gemini key |
+| AI baseline on every paper | Script ready; needs any free key, waits out rate limits |
 | Agreement study (kappa) | Labelling page and script ready; needs two people |
 | Adaption matcher | Dataset export ready; needs an Adaption account |
 | Deploy | Blueprint and config ready; needs Render, Vercel and a database |
@@ -40,5 +40,6 @@ Deadline: the Devpost header says **Dec 25, 2026, 5:00 pm EST**; the body text s
 | LLM-assisted operators | All ten operators are rule-based | The ledger never rests on a model's opinion |
 | Database tables for papers and flaws | Versioned files in `data/`, rebuilt at start-up | Byte-identical rebuilds from a seed are easier to prove than rows |
 | Separate worker service | The worker runs inside the API process by default | Render's free tier has no background workers; `python -m app.worker` still runs it alone |
+| One LLM provider for the judge | A chain of free tiers with immediate hand-over on rate limits | Gemini's free tier alone is too rate limited for a demo with several judges at once |
 | Wong 2017 shows training works | Cited as precedent only | Its primary outcome (knowledge score) did not improve |
 | GRIM operator planted | Implemented and tested, but planted in no paper yet | Its extractor finds no mean printed next to its sample size in the current 34 papers, so it has nowhere safe to act |
