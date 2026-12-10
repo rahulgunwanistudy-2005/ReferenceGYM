@@ -75,7 +75,7 @@
 .card {
   display: grid;
   gap: var(--space-7);
-  padding-top: var(--space-6);
+  padding-top: var(--space-7);
 }
 
 .card > * {
@@ -123,6 +123,7 @@
 
 .verdict {
   display: inline-flex;
+  padding-top: 0.2rem;
   align-items: center;
   gap: 0.35rem;
   font: 600 var(--text-sm) / 1.2 var(--sans);
@@ -149,6 +150,7 @@
 
 .flaws > li {
   display: grid;
+  align-items: start;
   grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
   gap: var(--space-2) var(--space-5);
   padding-top: var(--space-4);
