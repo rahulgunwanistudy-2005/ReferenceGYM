@@ -1,0 +1,30 @@
+# Render blueprint for the API and its grading worker (one process).
+# Secrets marked sync: false are entered in the Render dashboard, never committed.
+services:
+  - type: web
+    name: referee-gym-api
+    runtime: python
+    plan: free
+    region: oregon
+    buildCommand: cd services/api && pip install uv && uv sync --frozen --no-dev
+    startCommand: cd services/api && .venv/bin/alembic upgrade head && .venv/bin/uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers
+    healthCheckPath: /health
+    buildFilter:
+      paths: [services/api/**, data/**]
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.11
+      - key: DATABASE_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: WEB_ORIGIN
+        sync: false
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: JUDGE_MODEL
+        value: gemini-4-hydrogen
+      - key: LLM_DAILY_CALLS
+        value: "1500"
+      - key: SECURE_COOKIES
+        value: "true"

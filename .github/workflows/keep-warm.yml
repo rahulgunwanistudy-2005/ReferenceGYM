@@ -1,0 +1,15 @@
+name: Keep the grader warm
+
+# Free hosting sleeps after 15 idle minutes; a judge should never wait for a cold start.
+# Set the repository variable API_URL (Settings > Secrets and variables > Actions > Variables).
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    if: vars.API_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS --max-time 60 "${{ vars.API_URL }}/health"
