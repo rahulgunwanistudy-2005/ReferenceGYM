@@ -1,0 +1,89 @@
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--space-6) var(--space-7);
+  align-items: center;
+  padding-block: var(--space-6) var(--space-8);
+}
+
+.lead {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.pitch {
+  max-width: 38ch;
+  font: 400 var(--text-lg) / 1.45 var(--serif);
+}
+
+.actions {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5) var(--space-7);
+  padding-block: var(--space-6);
+  border-block: 1px solid var(--desk-deep);
+}
+
+.figure {
+  font: 500 var(--text-2xl) / 1.1 var(--serif);
+  margin-bottom: var(--space-2);
+}
+
+.source {
+  margin-top: var(--space-2);
+  color: var(--graphite);
+  font-size: var(--text-xs);
+}
+
+.how {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--space-5) var(--space-7);
+  padding-top: var(--space-8);
+}
+
+.how ol {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.how li {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 60ch);
+  gap: var(--space-3);
+}
+
+.how h3 {
+  margin-bottom: var(--space-2);
+}
+
+.icon {
+  color: var(--graphite);
+}
+
+.how li:first-child .icon {
+  color: var(--red);
+}
+
+.how li:last-child .icon {
+  color: var(--green);
+}
+
+@media (max-width: 60rem) {
+  .top,
+  .facts,
+  .how {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .top {
+    padding-top: var(--space-4);
+  }
+}
