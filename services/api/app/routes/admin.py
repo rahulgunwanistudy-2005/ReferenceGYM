@@ -76,17 +76,26 @@ def save_label(body: Label, db: Db) -> None:
 
 @router.get("/labels")
 def export_labels(db: Db) -> list[dict[str, Any]]:
-    """Every label next to the grader's own verdict, for eval/agreement.py."""
+    """Every label next to the grader's verdict, with the flaw and the review that was judged."""
     rows = db.execute(
-        select(HumanLabel, Grade).join(
+        select(HumanLabel, Grade, Review)
+        .join(
             Grade, (Grade.review_id == HumanLabel.review_id) & (Grade.flaw_id == HumanLabel.flaw_id)
         )
+        .join(Review, Review.id == HumanLabel.review_id)
     )
-    return [
-        {
-            "review_id": str(label.review_id), "flaw_id": label.flaw_id, "labeller": label.labeller,
-            "human": label.verdict, "grader": grade.verdict, "abstained": grade.abstained,
-            "overridden": grade.overridden, "method": grade.method,
-        }
-        for label, grade in rows
-    ]  # fmt: skip
+    out = []
+    for label, grade, review in rows:
+        flaw = next(f for f in item(review.item_id).flaws if f.id == label.flaw_id)
+        out.append({
+            "review_id": str(label.review_id), "item_id": review.item_id, "flaw_id": label.flaw_id,
+            "labeller": label.labeller, "human": label.verdict, "grader": grade.verdict,
+            "abstained": grade.abstained, "overridden": grade.overridden, "method": grade.method,
+            "flaw": {
+                "kind": flaw.title, "what_changed": flaw.rationale,
+                "text_shown_to_reviewer": flaw.after or "(a passage was removed)",
+                "original_text": flaw.before,
+            },
+            "comments": [c.text for c in review.comments],
+        })  # fmt: skip
+    return out
