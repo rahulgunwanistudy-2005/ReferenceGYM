@@ -1,0 +1,106 @@
+.layout {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 60rem;
+  padding-top: var(--space-5);
+}
+
+.skills {
+  display: grid;
+  grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: center;
+}
+
+.skills > div {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.radar {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.grid {
+  fill: none;
+  stroke: var(--desk-deep);
+}
+
+.start {
+  fill: none;
+  stroke: var(--graphite);
+  stroke-dasharray: 3 4;
+}
+
+.you {
+  fill: rgb(44 92 69 / 0.16);
+  stroke: var(--green);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.axis {
+  fill: var(--ink);
+  font: 600 13px var(--sans);
+}
+
+.table {
+  font-size: var(--text-sm);
+}
+
+.table th,
+.table td {
+  padding: var(--space-2) var(--space-4) var(--space-2) 0;
+  border-bottom: 1px solid var(--desk-deep);
+  text-align: start;
+}
+
+.table thead th {
+  border-bottom: 1.5px solid var(--ink);
+}
+
+.table tbody th {
+  font-weight: 400;
+}
+
+.history {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.history ol {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.history li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-5);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--desk-deep);
+}
+
+.history li a {
+  max-width: 50ch;
+  font: 500 var(--text-base) / 1.35 var(--serif);
+}
+
+.history li span {
+  color: var(--graphite);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 48rem) {
+  .skills {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .radar {
+    max-width: 20rem;
+    justify-self: center;
+  }
+}

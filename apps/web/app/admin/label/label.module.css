@@ -1,0 +1,64 @@
+.form {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 24rem;
+}
+
+.form label {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.form input {
+  min-height: 2.75rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--graphite);
+  border-radius: 2px;
+  background: var(--paper);
+  font-weight: 400;
+}
+
+.desk {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.desk section {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.flaw {
+  padding: var(--space-5);
+  background: var(--paper);
+  box-shadow: var(--sheet-shadow);
+}
+
+.flaw dt {
+  margin-top: var(--space-2);
+  font-weight: 600;
+  font-size: var(--text-sm);
+}
+
+.flaw dd {
+  margin: 0;
+  font-family: var(--serif);
+}
+
+.comments {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.comments li {
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--graphite);
+}
+
+.verdicts div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
