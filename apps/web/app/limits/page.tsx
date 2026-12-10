@@ -62,8 +62,9 @@ export default function Limits() {
           No account and no name. A random identifier in a cookie links your reviews and progress to this browser.
         </li>
         <li>
-          Your comments are stored so they can be graded and shown back to you. When the AI judge is used, your
-          comments and the passages of the paper they concern are sent to the model provider.
+          Your comments are stored so they can be graded and shown back to you. When a close call goes to the AI
+          judge, your comments and the flaw they might match are sent to Google’s Gemini API. On Google’s free tier,
+          Google may use what it receives to improve its products.
         </li>
         <li>Don’t write personal information into a review.</li>
       </ul>

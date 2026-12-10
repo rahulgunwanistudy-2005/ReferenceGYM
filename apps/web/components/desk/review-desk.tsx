@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { api, ApiError } from "@/lib/api";
@@ -250,7 +251,10 @@ export function ReviewDesk({ paper, sample }: { paper: Paper; sample: boolean })
           >
             Submit review
           </button>
-          <p className="muted">Saved in this browser as you type. No account, no name.</p>
+          <p className="muted">
+            Saved in this browser as you type. No account, no name. Close calls are checked by Google’s Gemini;{" "}
+            <Link href="/limits">what that means</Link>.
+          </p>
         </div>
       </aside>
     </div>

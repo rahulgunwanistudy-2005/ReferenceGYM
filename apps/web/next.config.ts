@@ -15,6 +15,11 @@ const nextConfig: NextConfig = {
         { key: "X-Frame-Options", value: "DENY" },
       ],
     },
+    {
+      // Seeded papers carry planted errors; keep the raw files out of search results too.
+      source: "/:dir(papers|samples)/:file*",
+      headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+    },
   ],
 };
 

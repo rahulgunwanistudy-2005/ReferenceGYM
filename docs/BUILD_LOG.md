@@ -1,0 +1,23 @@
+# Build log
+
+What was built when, and what changed on the way. The commit history has the detail.
+
+## Dec 3: the engine
+
+- Plan, dependencies and licence. Checked the model ids and the Gemini 4 sampling behaviour against Google's documentation before writing any LLM code.
+- Ingestion: Europe PMC search for CC BY articles, full-text JATS from NCBI, a document model with stable leaf ids.
+- Statistics library: p-values recomputed from test statistics, GRIM, percentages.
+- Ten flaw operators, each with an oracle. An early run planted flaws a careful reader could defend as correct, so operators now plant only clean, unmistakable changes, and caveat checks search the whole paper.
+- Builder and renderer: every seeded paper rebuilds byte-identically from its seed, and every flaw is re-proved on the final paper.
+- 34 CC BY papers pinned by hash and seed.
+- Grader: a matcher trained on synthetic comments, a judge that must quote or abstain, and a separate confidence bar for each verdict.
+- API: submit, grade with live progress, reveal, override, label. Tests for operators, grader, corpus and API.
+
+## Dec 10: hardening, the site, the evidence
+
+- Attacked the grader before anyone else could. Keyword stuffing earned 21 catches, and 109 when pinned on the flawed sentences; pasting the paper back earned 2. Fixed by grading only the reviewer's own words and treating a list of every flaw type as a checklist. Both attacks now earn nothing, and accuracy on genuine reviews is unchanged.
+- Evaluation scripts for injection validity, simulated reviews, adversarial attacks and speed, all published to /proof from `eval/results`.
+- The site, designed as a referee's desk: red pen only for planted flaws, green ink for catches, graphite for the student's own comments. Landing page with a live seeded abstract, reader and review desk, live grading, scorecard, the red pen reveal, you and the AI, progress radar, proof, limits, blind labelling.
+- Fixed on the way in the browser: a tabular-numbers font setting that spread punctuation, a practice paper id that pointed at the wrong paper, an abstained flaw that also claimed “decided by the matcher”, “1 minutes”, and a coaching line that read badly.
+- End-to-end test of the judge path on desktop and phone with axe; screenshots; CI that runs all of it plus dependency audits.
+- AI baseline, agreement and Adaption export scripts, ready for keys and people.
