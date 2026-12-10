@@ -206,9 +206,9 @@ class CausalOverclaim(Operator):
     flaw_class: ClassVar[FlawClass] = "inference"
     severity: ClassVar[Severity] = 3
     coach_template = (
-        "The sentence says one thing “{phrase}” another, but the study is cross-sectional: nobody was "
-        "assigned to anything, and everything was measured once. When you meet a causal verb, go "
-        "back to the design and ask what was manipulated."
+        "The sentence now says “{phrase}”, which is a claim about cause, but the study only observed "
+        "people: nobody was assigned to anything. When you meet a causal verb, go back to the design "
+        "and ask what was manipulated."
     )
 
     def applicable(self, doc: Doc) -> list[Site]:
