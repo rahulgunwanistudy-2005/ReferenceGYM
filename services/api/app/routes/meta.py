@@ -6,7 +6,7 @@ from sqlalchemy import text
 
 from app.catalogue import listing
 from app.db import Db
-from app.llm import provider
+from app.llm import providers
 from app.settings import settings
 from engine.catalogue import DATA
 
@@ -21,11 +21,12 @@ def health(db: Db) -> dict[str, Any]:
 
 @router.get("/version")
 def version() -> dict[str, Any]:
-    judge = provider()
+    chain = [p.model for p in providers()]
     return {
         "git_sha": settings().git_sha,
         "matcher": "logistic regression over 8 features (engine/grader/matcher.json)",
-        "judge_model": judge.model if judge else None,
+        "judge_model": chain[0] if chain else None,
+        "judge_fallbacks": chain[1:],
     }
 
 

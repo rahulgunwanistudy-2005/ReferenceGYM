@@ -11,7 +11,7 @@ from app.settings import settings
 from engine.grader.judge import Judge
 from engine.llm import LLM
 from engine.llm.client import Provider, RawResponse
-from engine.llm.providers import ClaudeProvider, GeminiProvider
+from engine.llm.providers import chain
 
 
 class PostgresCache:
@@ -29,12 +29,10 @@ class PostgresCache:
             db.execute(row.on_conflict_do_nothing())
 
 
-def provider() -> Provider | None:
-    """The judge model, or None when its key is not configured."""
+def providers() -> list[Provider]:
+    """The judge's models in order of preference; empty when no key is configured."""
     s = settings()
-    if s.judge_model.startswith("claude"):
-        return ClaudeProvider(s.anthropic_api_key, s.judge_model) if s.anthropic_api_key else None
-    return GeminiProvider(s.gemini_api_key, s.judge_model) if s.gemini_api_key else None
+    return chain(s.judge_models, s.llm_env())
 
 
 def _calls_today() -> int:
@@ -45,7 +43,7 @@ def _calls_today() -> int:
 
 
 def judge() -> Judge | None:
-    chosen = provider()
-    if chosen is None or _calls_today() >= settings().llm_daily_calls:
+    chosen = providers()
+    if not chosen or _calls_today() >= settings().llm_daily_calls:
         return None
     return Judge(LLM(chosen, PostgresCache()))

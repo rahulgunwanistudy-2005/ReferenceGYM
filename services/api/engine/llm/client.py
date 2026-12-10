@@ -1,8 +1,9 @@
-"""One interface over every model provider: validated output, retries, and a response cache."""
+"""One interface over every model provider: validated output, retries, fallback and a cache."""
 
 import hashlib
 import json
 import time
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any, Protocol
 
@@ -11,6 +12,10 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 
 class LLMError(RuntimeError):
     """The model could not produce a valid answer. Callers abstain rather than guess."""
+
+
+class RateLimited(LLMError):
+    """The provider refused for quota or rate. Retrying it now would only waste time."""
 
 
 class Schema(BaseModel):
@@ -75,45 +80,83 @@ def cache_key(provider: Provider, system: str, prompt: str, schema: dict[str, An
 
 
 class LLM:
+    """Asks each provider in turn until one gives a valid answer.
+
+    A free tier that is rate limited hands over to the next provider at once; other failures are
+    retried with backoff first. Answers are cached per provider and model.
+    """
+
     def __init__(
-        self, provider: Provider, cache: Cache, attempts: int = 3, backoff: float = 1.0
+        self,
+        providers: Provider | Sequence[Provider],
+        cache: Cache,
+        attempts: int = 3,
+        backoff: float = 1.0,
     ) -> None:
-        self._provider = provider
+        self._providers = list(providers) if isinstance(providers, Sequence) else [providers]
+        if not self._providers:
+            raise ValueError("at least one provider is needed")
         self._cache = cache
         self._attempts = attempts
         self._backoff = backoff
 
     @property
     def model(self) -> str:
-        return self._provider.model
+        """The first choice; a completion names the model that actually answered."""
+        return self._providers[0].model
+
+    @property
+    def models(self) -> list[str]:
+        return [p.model for p in self._providers]
 
     def complete[T: BaseModel](self, system: str, prompt: str, output: type[T]) -> Completion[T]:
         schema = output.model_json_schema()
-        key = cache_key(self._provider, system, prompt, schema)
+        keys = [cache_key(p, system, prompt, schema) for p in self._providers]
         started = time.monotonic()
-        hit = self._cache.get(key)
-        if hit is not None:
-            return self._completion(output.model_validate_json(hit.text), hit, True, started)
+        for provider, key in zip(self._providers, keys, strict=True):
+            hit = self._cache.get(key)
+            if hit is not None:
+                value = output.model_validate_json(hit.text)
+                return self._completion(provider, value, hit, True, started)
+        errors: list[LLMError] = []
+        for provider, key in zip(self._providers, keys, strict=True):
+            try:
+                value, response = self._ask(provider, system, prompt, schema, output)
+            except LLMError as e:
+                errors.append(e)
+                continue
+            self._cache.put(key, provider.model, response)
+            return self._completion(provider, value, response, False, started)
+        message = " | ".join(
+            f"{p.model}: {e}" for p, e in zip(self._providers, errors, strict=True)
+        )
+        if all(isinstance(e, RateLimited) for e in errors):
+            raise RateLimited(f"every provider is rate limited. {message}")
+        raise LLMError(f"no provider gave a valid answer. {message}")
+
+    def _ask[T: BaseModel](
+        self, provider: Provider, system: str, prompt: str, schema: dict[str, Any], output: type[T]
+    ) -> tuple[T, RawResponse]:
         error: Exception | None = None
         for attempt in range(self._attempts):
             if attempt:
                 time.sleep(self._backoff * 2 ** (attempt - 1))
             try:
-                response = self._provider.generate(system, prompt, schema)
-                value = output.model_validate_json(response.text)
+                response = provider.generate(system, prompt, schema)
+                return output.model_validate_json(response.text), response
+            except RateLimited:
+                raise
             except (ValidationError, LLMError) as e:
                 error = e
-                continue
-            self._cache.put(key, self.model, response)
-            return self._completion(value, response, False, started)
-        raise LLMError(f"{self.model} gave no valid answer: {error}") from error
+        raise LLMError(str(error)) from error
 
+    @staticmethod
     def _completion[T: BaseModel](
-        self, value: T, response: RawResponse, cached: bool, started: float
+        provider: Provider, value: T, response: RawResponse, cached: bool, started: float
     ) -> Completion[T]:
-        price_in, price_out = self._provider.price
+        price_in, price_out = provider.price
         cost = (response.input_tokens * price_in + response.output_tokens * price_out) / 1e6
         return Completion(
-            value, self.model, response.input_tokens, response.output_tokens,
+            value, provider.model, response.input_tokens, response.output_tokens,
             0.0 if cached else cost, cached, time.monotonic() - started,
         )  # fmt: skip

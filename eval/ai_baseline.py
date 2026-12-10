@@ -1,29 +1,32 @@
 """Blind AI reviewers on every practice paper, graded by the same grader as students.
 
 Writes data/baseline.json (read by the API's "You and the AI" page and by the skill model as
-findability) and publishes the summary to eval/results. Needs GEMINI_API_KEY and/or
-ANTHROPIC_API_KEY. Responses are cached in data/cache/, so a rerun costs nothing.
+findability) and publishes the summary to eval/results. Each reviewer is a "provider:model"
+entry, as in JUDGE_MODELS, and needs that provider's key in services/api/.env. Free tiers are
+rate limited: the script waits and tries again, and every answer is cached in data/cache/, so a
+run stopped by a daily cap resumes where it left off.
 
-make baseline MODELS=gemini-4-hydrogen
+make baseline MODELS=groq:openai/gpt-oss-120b,openrouter:google/gemma-4-31b-it:free
 """
 
 import argparse
 import hashlib
 import json
-import os
+import time
 from collections import defaultdict
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+from app.settings import settings
 from engine.baseline import PROMPTS, BaselineRun, findability, run
 from engine.builder import PracticeItem
 from engine.catalogue import DATA, load_item, load_manifest
 from engine.grader import Grader
 from engine.grader.judge import Judge
-from engine.llm import LLM
+from engine.llm import LLM, RateLimited
 from engine.llm.client import Provider, RawResponse
-from engine.llm.providers import ClaudeProvider, GeminiProvider
+from engine.llm.providers import chain
 from eval.report import publish
 
 CACHE = DATA / "cache"
@@ -50,10 +53,28 @@ class FileCache:
         self._path(key).write_text(json.dumps(body))
 
 
-def provider(model: str) -> Provider:
-    if model.startswith("claude"):
-        return ClaudeProvider(os.environ["ANTHROPIC_API_KEY"], model)
-    return GeminiProvider(os.environ["GEMINI_API_KEY"], model)
+WAITS = (60, 120, 300)  # seconds to wait out a rate limit before giving up
+
+
+def providers(spec: str) -> list[Provider]:
+    found = chain(spec, settings().llm_env())
+    if not found:
+        raise SystemExit(f"No key is set for any of {spec!r}; see services/api/.env.example.")
+    return found
+
+
+def patiently(item: PracticeItem, llm: LLM, prompt: str, grader: Grader) -> BaselineRun:
+    for wait in (*WAITS, None):
+        try:
+            return run(item, llm, prompt, grader)
+        except RateLimited:
+            if wait is None:
+                raise SystemExit(
+                    f"{llm.model} is still rate limited. Run again later: answers so far are cached."
+                ) from None
+            print(f"{llm.model} is rate limited; waiting {wait} s")
+            time.sleep(wait)
+    raise AssertionError("unreachable")
 
 
 @lru_cache
@@ -81,27 +102,29 @@ def _mean(values: list[float | None]) -> float | None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--models", default="gemini-4-hydrogen")
+    parser.add_argument(
+        "--models", default=settings().judge_models, help="reviewers, comma-separated"
+    )
     parser.add_argument("--prompts", default=",".join(PROMPTS))
-    parser.add_argument("--judge", default="gemini-4-hydrogen", help="grades close calls")
+    parser.add_argument("--judge", default=settings().judge_models, help="grades close calls")
     parser.add_argument("--max-cost", type=float, default=5.0, help="stop above this many US$")
     args = parser.parse_args()
 
     cache = FileCache(CACHE)
-    grader = Grader(Judge(LLM(provider(args.judge), cache)))
+    grader = Grader(Judge(LLM(providers(args.judge), cache)))
+    reviewers = [LLM(p, cache) for p in providers(args.models)]
     runs: list[BaselineRun] = []
     spent = 0.0
     for entry in load_manifest():
         item = _item(entry.item_id)
-        for model in args.models.split(","):
-            llm = LLM(provider(model), cache)
+        for llm in reviewers:
             for prompt in args.prompts.split(","):
                 if spent > args.max_cost:
                     raise SystemExit(f"Stopped at US${spent:.2f}; raise --max-cost to go on.")
-                done = run(item, llm, prompt, grader)
+                done = patiently(item, llm, prompt, grader)
                 spent += done.cost_usd
                 runs.append(done)
-                print(f"{item.id} {model} {prompt}: recall {_recall(done):.2f}, US${spent:.3f}")
+                print(f"{item.id} {llm.model} {prompt}: recall {_recall(done):.2f}, US${spent:.3f}")
 
     items: dict[str, Any] = defaultdict(lambda: {"runs": []})
     for r in runs:

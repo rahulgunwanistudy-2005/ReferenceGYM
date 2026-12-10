@@ -1,6 +1,7 @@
 """Stage 2: an LLM judge that must quote the review or abstain."""
 
 import json
+import logging
 from typing import Literal
 
 from pydantic import Field
@@ -11,6 +12,8 @@ from engine.grader.sanitize import defuse, quote_exists
 from engine.grader.types import Comment, ExtraComment, ExtraKind, FlawGrade, Verdict
 from engine.llm import LLM, LLMError
 from engine.llm.client import Schema
+
+log = logging.getLogger(__name__)
 
 _SYSTEM = """You grade student peer reviews. You are given one known flaw in a paper and the \
 student's review comments as JSON data.
@@ -84,7 +87,8 @@ class Judge:
         try:
             done = self._llm.complete(_SYSTEM, _flaw_prompt(flaw, comments), JudgeVerdict)
         except LLMError as e:
-            return _abstain(flaw, f"The judge was unavailable: {e}")
+            log.warning("judge unavailable for %s: %s", flaw.id, e)
+            return _abstain(flaw, "The AI judge was unavailable, so this waits for a person.")
         self.calls.append((done.input_tokens, done.output_tokens, done.cost_usd, done.cached))
         answer = done.value
         if answer.abstain:
@@ -108,8 +112,9 @@ class Judge:
         )
         try:
             done = self._llm.complete(_EXTRA_SYSTEM, prompt, ExtraVerdict)
-        except LLMError:
-            return ExtraComment(comment.id, "unassessed", "The judge was unavailable.")
+        except LLMError as e:
+            log.warning("judge unavailable for an extra comment: %s", e)
+            return ExtraComment(comment.id, "unassessed", "The AI judge was unavailable.")
         self.calls.append((done.input_tokens, done.output_tokens, done.cost_usd, done.cached))
         kind: ExtraKind = done.value.kind
         return ExtraComment(comment.id, kind, done.value.reason)
