@@ -30,4 +30,6 @@ What was built when, and what changed on the way. The commit history has the det
 
 - Lighthouse on a production build: 100 for performance, accessibility and best practices on the four main pages. It also showed that the `noindex` rule for seeded papers was hiding the paper list; fixed, with a test.
 - Reading the comparison page before its first real data turned up a dishonest default: a verdict the grader could not decide about an AI reviewer would have been shown as a miss. It now says so, and doesn't count.
+- Rehearsed the deployment from a fresh clone against an empty database: 114 MB in memory, against a limit of 512. Render's free Postgres replaced a separate database account.
+- Removed the scheduled ping meant to keep the API awake: GitHub ran it hours apart, not every ten minutes. Every page now wakes the API on opening instead.
 - Checked every cited statistic against its source. Devpost text, video script and a GIF of the red pen.

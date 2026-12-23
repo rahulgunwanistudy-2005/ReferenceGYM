@@ -35,8 +35,7 @@ Groq's 8,000 tokens a minute is enough for the judge (one flaw and a short revie
 | Europe PMC REST API | Finding CC BY articles |
 | NCBI E-utilities | Full-text JATS XML |
 | Vercel | Web app |
-| Render | API and worker |
-| Supabase | Postgres, reached only through the API |
+| Render | API, worker and Postgres |
 
 ## Libraries
 

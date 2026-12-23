@@ -84,10 +84,10 @@ The site runs on http://localhost:3000 and the API on http://localhost:8000. Eve
 
 ## Deploy
 
-- **API:** Render, from [`render.yaml`](render.yaml). Set `DATABASE_URL`, `WEB_ORIGIN` and at least one of `GEMINI_API_KEY`, `GROQ_API_KEY` or `OPENROUTER_API_KEY` in the dashboard.
+- **API and database:** Render, from [`render.yaml`](render.yaml), both on the free plan. Set `WEB_ORIGIN` and at least one of `GEMINI_API_KEY`, `GROQ_API_KEY` or `OPENROUTER_API_KEY` in the dashboard.
 - **Site:** Vercel, root directory `apps/web`. Set `API_URL` to the Render URL and `NEXT_PUBLIC_SITE_URL` to the site's own URL.
-- **Database:** any Postgres; migrations run on start-up.
-- **Keep warm:** set the repository variable `API_URL` and [`.github/workflows/keep-warm.yml`](.github/workflows/keep-warm.yml) pings the API every ten minutes.
+- **Database:** the blueprint creates a free Render Postgres, which expires after 30 days. Any other Postgres works through `DATABASE_URL`; migrations run on start-up.
+- **Cold starts:** Render's free servers sleep after 15 idle minutes and take about a minute to wake. Every page asks the API to wake as soon as it opens, and the review desk says so if it is still starting.
 
 ## Built with
 

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, Newsreader, Schibsted_Grotesk } from "next/font/google";
 import { SiteFooter, SiteHeader } from "@/components/site";
+import { WakeApi } from "@/components/wake-api";
 import { PITCH } from "@/lib/copy";
 import "./globals.css";
 
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SiteHeader />
         <main id="main">{children}</main>
         <SiteFooter />
+        <WakeApi />
       </body>
     </html>
   );

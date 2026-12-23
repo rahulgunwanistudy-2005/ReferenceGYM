@@ -1,5 +1,12 @@
-# Render blueprint for the API and its grading worker (one process).
+# Render blueprint for the API, its grading worker (one process) and a free Postgres.
+# A free Render database expires 30 days after creation; point DATABASE_URL at any other Postgres
+# to keep it longer.
 # Secrets marked sync: false are entered in the Render dashboard, never committed.
+databases:
+  - name: referee-gym-db
+    plan: free
+    region: oregon
+
 services:
   - type: web
     name: referee-gym-api
@@ -10,12 +17,14 @@ services:
     startCommand: cd services/api && .venv/bin/alembic upgrade head && .venv/bin/uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers
     healthCheckPath: /health
     buildFilter:
-      paths: [services/api/**, data/**]
+      paths: [services/api/**, data/**, eval/results/**, render.yaml]
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.11
       - key: DATABASE_URL
-        sync: false
+        fromDatabase:
+          name: referee-gym-db
+          property: connectionString
       - key: GEMINI_API_KEY
         sync: false
       - key: GROQ_API_KEY
