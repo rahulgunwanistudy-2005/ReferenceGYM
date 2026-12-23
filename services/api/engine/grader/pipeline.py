@@ -12,7 +12,7 @@ import numpy as np
 from engine.builder import Flaw
 from engine.docmodel import Doc
 from engine.grader.extras import classify
-from engine.grader.features import key_values, topic_hits
+from engine.grader.features import grounded, key_values, topic_hits
 from engine.grader.judge import Judge
 from engine.grader.matcher import LABELS, Matcher, load_matcher
 from engine.grader.sanitize import REMOVED, clean, defuse
@@ -131,8 +131,8 @@ class Grader:
     ) -> list[tuple[FlawGrade, bool]]:
         """Each flaw's most favourable comment decides, and whether that decision is sure.
 
-        A piece of text that surely catches one flaw is about that flaw, so it no longer counts as
-        a half-match for the others.
+        A sure catch must also be grounded in the flaw it is credited for. A piece of text that
+        surely catches one flaw is about that flaw, so it no longer counts for the others.
         """
         parts = [x for c in comments for x in pieces(c)]
         if not parts:
@@ -145,9 +145,9 @@ class Grader:
             if is_checklist(part.text):
                 odds[:, j] = np.eye(len(LABELS))[LABELS.index("missed")]
         caught = odds[:, :, CAUGHT]
-        owner = np.where(
-            caught.max(axis=0) >= self._matcher.sure["caught"], caught.argmax(axis=0), -1
-        )
+        tied = np.array([[grounded(f, x, doc) for x in parts] for f in flaws])
+        proven = np.where(tied & (caught >= self._matcher.sure["caught"]), caught, 0.0)
+        owner = np.where(proven.max(axis=0) > 0, proven.argmax(axis=0), -1)
         out = []
         for i, flaw in enumerate(flaws):
             free = [j for j in range(len(parts)) if owner[j] in (-1, i)]
@@ -161,8 +161,9 @@ class Grader:
                     )
                 )
                 continue
-            best = max(free, key=lambda j: caught[i, j] + 0.5 * odds[i, j, PARTIAL])
+            best = max(free, key=lambda j: (proven[i, j], caught[i, j] + 0.5 * odds[i, j, PARTIAL]))
             verdict, confidence, sure = self._matcher.decide(odds[i, best])
+            sure = sure and (verdict != "caught" or bool(tied[i, best]))
             hit = verdict != "missed"
             grade = FlawGrade(
                 flaw.id, verdict,

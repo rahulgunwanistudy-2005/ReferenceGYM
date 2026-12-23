@@ -62,6 +62,12 @@ _PRAISE = re.compile(
     r"appropriate|strength|impressive|excellent|good job|i (?:like|appreciate)|nicely|solid|sound)\b",
     re.I,
 )
+_ABSENCE = re.compile(
+    r"\bno\b|\bnot\b|n't\b|never|nowhere|missing|absent|absence|omit|omission|lack|fail|without|"
+    r"\bwhy\b|\bhow (?:was|were)\b|should (?:acknowledge|mention|state|report|say|describe|explain)",
+    re.I,
+)
+QUOTED_RUN = 6
 _NUMBER = re.compile(r"(?<![\d.])\d*\.?\d+")
 _WORD = re.compile(r"[a-z][a-z-]{3,}")
 _COMMON = frozenset(
@@ -115,21 +121,43 @@ def _near(flaw: Flaw, comment: Comment, doc: Doc) -> bool:
 
 
 def _quoted(flaw: Flaw, text: str, doc: Doc) -> bool:
-    """The comment repeats a run of at least four words from the flawed sentence."""
+    """The comment repeats a run of words from the flawed sentence too long to be a stock phrase."""
     if flaw.omission:
         return False
     words = re.findall(r"\w+", doc.leaf(flaw.leaf_id).text.lower())
     body = " ".join(re.findall(r"\w+", text.lower()))
-    return any(" ".join(words[i : i + 4]) in body for i in range(len(words) - 3))
+    runs = range(len(words) - QUOTED_RUN + 1)
+    return any(" ".join(words[i : i + QUOTED_RUN]) in body for i in runs)
+
+
+def _cited(flaw: Flaw, text: str) -> float:
+    """Share of the flaw's own numbers, or its named outcome, that the comment mentions."""
+    values, outcome = key_values(flaw), named_outcome(flaw)
+    if outcome and outcome in text.lower():
+        return 1.0
+    return len(values & _numbers(text)) / len(values) if values else 0.0
+
+
+def _exact(flaw: Flaw, comment: Comment, doc: Doc) -> bool:
+    text = f"{comment.text} {comment.quote}"
+    return flaw.leaf_id in comment.leaf_ids or _quoted(flaw, text, doc)
+
+
+def grounded(flaw: Flaw, comment: Comment, doc: Doc) -> bool:
+    """Whether a comment that sounds like a catch is tied to this flaw and not just to its topic.
+
+    For something left out, it has to say that something is absent. For anything else, a comment
+    that points at a passage has to point near the flaw or cite the flaw's own numbers.
+    """
+    if flaw.omission:
+        return bool(_ABSENCE.search(comment.text))
+    if not (comment.leaf_ids or comment.quote):
+        return True
+    return _cited(flaw, comment.text) > 0 or _exact(flaw, comment, doc) or _near(flaw, comment, doc)
 
 
 def features(flaw: Flaw, comment: Comment, doc: Doc) -> list[float]:
-    text = f"{comment.text} {comment.quote}"
-    exact = flaw.leaf_id in comment.leaf_ids or _quoted(flaw, text, doc)
-    values, outcome = key_values(flaw), named_outcome(flaw)
-    cited = len(values & _numbers(comment.text)) / len(values) if values else 0.0
-    if outcome and outcome in comment.text.lower():
-        cited = 1.0
+    exact, cited = _exact(flaw, comment, doc), _cited(flaw, comment.text)
     context = _words(f"{flaw.before} {flaw.after}")
     spoken = _words(comment.text)
     return [

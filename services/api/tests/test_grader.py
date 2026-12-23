@@ -8,6 +8,7 @@ import pytest
 from engine.builder import Flaw, PracticeItem, build
 from engine.grader import Comment, Grader
 from engine.grader.extras import classify
+from engine.grader.features import grounded
 from engine.grader.judge import Judge, JudgeVerdict
 from engine.grader.pipeline import is_checklist, own_words, prepare
 from engine.grader.sanitize import MAX_REVIEW_CHARS, clean, defuse, quote_exists
@@ -184,6 +185,39 @@ def test_one_long_comment_can_catch_two_flaws() -> None:
     card = Grader().grade(practice.doc, practice.flaws, [Comment("c", text)])
     verdicts = {g.flaw_id: g.verdict for g in card.grades}
     assert verdicts[flaw.id] == verdicts[other.id] == "caught"
+
+
+def test_a_catch_must_be_tied_to_the_flaw_and_not_just_its_topic() -> None:
+    practice = item_with("N_MISMATCH")
+    flaw = find(practice, "N_MISMATCH")
+    elsewhere = next(
+        x.id
+        for x in practice.doc.leaves
+        if x.kind == "sentence" and x.block != practice.doc.leaf(flaw.leaf_id).block
+    )
+    vague = "The number of participants in the abstract does not match the main text."
+    assert grounded(flaw, Comment("c", vague), practice.doc)
+    assert grounded(flaw, Comment("c", vague, (flaw.leaf_id,)), practice.doc)
+    assert not grounded(flaw, Comment("c", vague, (elsewhere,)), practice.doc)
+    cites = f"The abstract says {flaw.slots['after_n']}, not {flaw.slots['before_n']}."
+    assert grounded(flaw, Comment("c", cites, (elsewhere,)), practice.doc)
+
+    card = Grader().grade(practice.doc, practice.flaws, [Comment("c", vague, (elsewhere,))])
+    grade = next(g for g in card.grades if g.flaw_id == flaw.id)
+    assert grade.abstained or grade.verdict != "caught"
+
+
+def test_an_omission_is_only_caught_by_saying_something_is_missing() -> None:
+    practice = next(
+        i for i in (item(p, s) for p in ("survey", "trial") for s in range(60))
+        if any(f.omission for f in i.flaws)
+    )  # fmt: skip
+    flaw = next(f for f in practice.flaws if f.omission)
+    remark = (
+        "This is an important limitation of the design for causal claims about the sample size."
+    )
+    assert not grounded(flaw, Comment("c", remark), practice.doc)
+    assert grounded(flaw, Comment("c", "The authors never say this."), practice.doc)
 
 
 STUFFED = (
