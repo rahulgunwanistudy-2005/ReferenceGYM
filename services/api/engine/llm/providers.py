@@ -96,7 +96,8 @@ class OpenAICompatibleProvider:
     """Any server with an OpenAI-style /chat/completions endpoint.
 
     Structured output support varies between hosts, so the schema goes in the system prompt, the
-    host is asked for a JSON object, and the caller validates what comes back.
+    host is asked for a JSON object, and the caller validates what comes back. Where the host can
+    hold the model to a schema as it writes, `enforce_schema` asks for that too.
     """
 
     def __init__(
@@ -104,8 +105,10 @@ class OpenAICompatibleProvider:
         base_url: str,
         api_key: str,
         model: str,
+        *,
         transport: httpx.BaseTransport | None = None,
         timeout: float = _TIMEOUT_SECONDS,
+        enforce_schema: bool = False,
     ) -> None:
         self._client = httpx.Client(
             base_url=base_url.rstrip("/"),
@@ -115,6 +118,8 @@ class OpenAICompatibleProvider:
         )
         self.model = model
         self.params: dict[str, Any] = {"base_url": base_url.rstrip("/")}
+        if enforce_schema:
+            self.params["enforce_schema"] = True
         self.price = PRICES.get(model, (0.0, 0.0))
 
     def generate(self, system: str, prompt: str, schema: dict[str, Any]) -> RawResponse:
@@ -122,13 +127,19 @@ class OpenAICompatibleProvider:
             f"{system}\n\nAnswer with a single JSON object and nothing else. It must match this "
             f"JSON Schema:\n{json.dumps(schema)}"
         )
+        response_format: dict[str, Any] = {"type": "json_object"}
+        if self.params.get("enforce_schema"):
+            response_format = {
+                "type": "json_schema",
+                "json_schema": {"name": "answer", "strict": True, "schema": schema},
+            }
         body = {
             "model": self.model,
             "messages": [
                 {"role": "system", "content": instructions},
                 {"role": "user", "content": prompt},
             ],
-            "response_format": {"type": "json_object"},
+            "response_format": response_format,
         }
         try:
             response = self._client.post("/chat/completions", json=body)
@@ -195,7 +206,9 @@ def _one(name: str, model: str, env: Mapping[str, str]) -> Provider | None:
         url = env.get("OLLAMA_URL", "")
         if not url:
             return None
-        return OpenAICompatibleProvider(url, "ollama", model, timeout=_LOCAL_TIMEOUT_SECONDS)
+        return OpenAICompatibleProvider(
+            url, "ollama", model, timeout=_LOCAL_TIMEOUT_SECONDS, enforce_schema=True
+        )
     if name == "custom":
         url = env.get("CUSTOM_LLM_URL", "")
         return OpenAICompatibleProvider(url, env.get("CUSTOM_LLM_KEY", ""), model) if url else None

@@ -79,7 +79,7 @@ def test_the_openai_compatible_adapter_sends_the_schema_and_unwraps_the_reply() 
         "usage": {"prompt_tokens": 50, "completion_tokens": 7},
     }
     provider = OpenAICompatibleProvider(
-        "https://example.test/v1/", "k", "m", _server(200, reply, seen)
+        "https://example.test/v1/", "k", "m", transport=_server(200, reply, seen)
     )
     done = LLM(provider, MemoryCache()).complete("Grade it.", "the review", Answer)
     assert done.value.verdict == "partial"
@@ -91,11 +91,25 @@ def test_the_openai_compatible_adapter_sends_the_schema_and_unwraps_the_reply() 
     assert '"verdict"' in sent["messages"][0]["content"]
 
 
+def test_a_host_that_can_enforce_the_schema_is_asked_to() -> None:
+    seen: list[dict[str, Any]] = []
+    reply = {"choices": [{"message": {"content": '{"verdict": "missed"}'}}]}
+    provider = OpenAICompatibleProvider(
+        "https://x.test/v1", "k", "m", transport=_server(200, reply, seen), enforce_schema=True
+    )
+    LLM(provider, MemoryCache()).complete("s", "p", Answer)
+    sent = seen[0]["response_format"]
+    assert sent["type"] == "json_schema"
+    assert sent["json_schema"]["schema"] == Answer.model_json_schema()
+
+
 @pytest.mark.parametrize(
     ("status", "error"), [(429, RateLimited), (402, RateLimited), (500, LLMError)]
 )
 def test_the_adapter_reports_why_it_failed(status: int, error: type[LLMError]) -> None:
-    provider = OpenAICompatibleProvider("https://x.test/v1", "k", "m", _server(status, {}, []))
+    provider = OpenAICompatibleProvider(
+        "https://x.test/v1", "k", "m", transport=_server(status, {}, [])
+    )
     with pytest.raises(error):
         provider.generate("s", "p", {})
 
@@ -107,7 +121,7 @@ def test_the_chain_skips_providers_without_a_key_and_keeps_free_model_ids() -> N
     found = chain(spec, {"OPENROUTER_API_KEY": "k", "GROQ_API_KEY": ""})
     assert [p.model for p in found] == ["google/gemma-4-31b-it:free"]
     local = chain("ollama:qwen", {"OLLAMA_URL": "http://localhost:11434/v1"})
-    assert local[0].params == {"base_url": "http://localhost:11434/v1"}
+    assert local[0].params == {"base_url": "http://localhost:11434/v1", "enforce_schema": True}
 
 
 @pytest.mark.parametrize("spec", ["groq", "nobody:model"])
