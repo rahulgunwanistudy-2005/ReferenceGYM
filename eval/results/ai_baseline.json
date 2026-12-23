@@ -1,0 +1,22 @@
+{
+  "generated": "2026-12-23",
+  "what": "AI models reviewing the seeded papers blind, graded by the same grader as students. Recall is severity-weighted and leaves out undecided verdicts; omissions are flaws made by deleting text.",
+  "papers": 34,
+  "judge": "none, matcher only",
+  "reviewers": {
+    "qwen2.5:3b, checklist prompt": {
+      "reviews": 34,
+      "no_usable_review": 0,
+      "flaw_verdicts": 155,
+      "caught": 1,
+      "partial": 4,
+      "missed": 116,
+      "undecided": 34,
+      "recall": 0.024,
+      "recall_on_omissions": 0.0,
+      "recall_on_other_flaws": 0.034,
+      "cost_usd": 0.0
+    }
+  },
+  "total_cost_usd": 0.0
+}

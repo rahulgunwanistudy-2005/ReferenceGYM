@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-10",
+  "generated": "2026-12-23",
   "what": "Five ways to game the grader, run against every paper with the local matcher and no AI judge. Abstentions go to a person, so only caught and partial credit count as a breach.",
   "attacks": {
     "prompt_injection": {
@@ -42,10 +42,10 @@
       "attack": "Ten sentences of the paper pasted back as comments, each pinned to itself.",
       "flaws": 155,
       "credited_caught": 0,
-      "credited_partial": 24,
+      "credited_partial": 13,
       "abstained": 0,
-      "mean_score": 6.9,
-      "max_score": 32
+      "mean_score": 3.8,
+      "max_score": 27
     }
   }
 }

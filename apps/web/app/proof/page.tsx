@@ -55,8 +55,9 @@ const results = evalJson as unknown as {
     reviewers: Record<
       string,
       {
-        reviews: number;
         flaw_verdicts: number;
+        caught: number;
+        partial: number;
         undecided: number;
         recall: number | null;
         recall_on_omissions: number | null;
@@ -100,15 +101,18 @@ function AiBaseline({ study }: { study: NonNullable<typeof results.ai_baseline> 
       <h2>AI reviewers on the same papers</h2>
       <p className={styles.note}>
         Each model read the seeded papers blind and wrote a review of each. Its comments went through the same matcher
-        as a student’s. Recall leaves out the verdicts the grader could not decide, so read it with that count beside
-        it. These numbers describe the models named here and no others.
+        as a student’s. Recall leaves out the verdicts the grader could not decide, so read it with the counts beside
+        it. These numbers describe the models named here and no others: a small model that runs on a laptop says
+        nothing about the strongest ones.
       </p>
       <div className={styles.scroll} tabIndex={0} role="region" aria-label="AI reviewer recall">
         <table className={styles.table}>
           <thead>
             <tr>
               <th scope="col">Reviewer</th>
-              <th scope="col">Reviews</th>
+              <th scope="col">Flaws</th>
+              <th scope="col">Caught</th>
+              <th scope="col">Partly</th>
               <th scope="col">Undecided</th>
               <th scope="col">Recall</th>
               <th scope="col">On things left out</th>
@@ -120,10 +124,10 @@ function AiBaseline({ study }: { study: NonNullable<typeof results.ai_baseline> 
             {Object.entries(study.reviewers).map(([name, r]) => (
               <tr key={name}>
                 <th scope="row">{name}</th>
-                <td>{r.reviews}</td>
-                <td>
-                  {r.undecided} of {r.flaw_verdicts}
-                </td>
+                <td>{r.flaw_verdicts}</td>
+                <td>{r.caught}</td>
+                <td>{r.partial}</td>
+                <td>{r.undecided}</td>
                 <td>{share(r.recall)}</td>
                 <td>{share(r.recall_on_omissions)}</td>
                 <td>{share(r.recall_on_other_flaws)}</td>

@@ -24,6 +24,7 @@ from engine.builder import PracticeItem
 from engine.catalogue import DATA, load_item, load_manifest
 from engine.grader import Grader
 from engine.grader.judge import Judge
+from engine.grader.types import Verdict
 from engine.llm import LLM, LLMError, RateLimited
 from engine.llm.client import Provider, RawResponse
 from engine.llm.providers import chain
@@ -31,7 +32,7 @@ from eval.report import publish
 
 CACHE = DATA / "cache"
 MIN_REVIEWERS = 3  # one weak model says little about how hard a flaw is to find
-CREDIT = {"caught": 1.0, "partial": 0.5, "missed": 0.0}
+CREDIT: dict[Verdict, float] = {"caught": 1.0, "partial": 0.5, "missed": 0.0}
 
 
 class FileCache:
@@ -101,6 +102,12 @@ def _mean(values: list[float | None]) -> float | None:
     return round(sum(kept) / len(kept), 3) if kept else None
 
 
+def verdict_counts(runs: list[BaselineRun]) -> dict[str, int]:
+    grades = [g for r in runs for g in r.card.grades]
+    decided = Counter(g.verdict for g in grades if not g.abstained)
+    return {**{str(v): decided[v] for v in CREDIT}, "undecided": sum(g.abstained for g in grades)}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -158,7 +165,8 @@ def main() -> None:
         "ai_baseline",
         {
             "what": "AI models reviewing the seeded papers blind, graded by the same grader as "
-            "students. Recall is severity-weighted; omissions are flaws made by deleting text.",
+            "students. Recall is severity-weighted and leaves out undecided verdicts; omissions are "
+            "flaws made by deleting text.",
             "papers": len(items),
             "judge": "none, matcher only" if args.judge == "none" else args.judge,
             "reviewers": {
@@ -166,7 +174,7 @@ def main() -> None:
                     "reviews": len(rs),
                     "no_usable_review": failed[name],
                     "flaw_verdicts": sum(len(r.card.grades) for r in rs),
-                    "undecided": sum(g.abstained for r in rs for g in r.card.grades),
+                    **verdict_counts(rs),
                     "recall": _mean([_recall(r) for r in rs]),
                     "recall_on_omissions": _mean([_recall(r, True) for r in rs]),
                     "recall_on_other_flaws": _mean([_recall(r, False) for r in rs]),

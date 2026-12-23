@@ -1,0 +1,566 @@
+{
+ "items": {
+  "pmc13612416": {
+   "runs": [
+    {
+     "model": "qwen2.5:3b",
+     "prompt": "checklist",
+     "recall": 0.0,
+     "verdicts": {
+      "f2": "missed",
+      "f3": "missed",
+      "f4": "missed",
+      "f5": "missed"
+     },
+     "cost_usd": 0.0,
+     "seconds": 0.0
+    }
+   ]
+  },
+  "pmc10726550": {
+   "runs": [
+    {
+     "model": "qwen2.5:3b",
+     "prompt": "checklist",
+     "recall": 0.0,
+     "verdicts": {
+      "f1": "missed",
+      "f2": "missed",
+      "f3": "missed",
+      "f4": "missed",
+      "f5": "missed"
+     },
+     "cost_usd": 0.0,
+     "seconds": 0.0
+    }
+   ]
+  },
+  "pmc11907784": {
+   "runs": [
+    {
+     "model": "qwen2.5:3b",
+     "prompt": "checklist",
+     "recall": 0.0,
+     "verdicts": {
+      "f1": "missed",
+      "f2": "missed",
+      "f3": "missed"
+     },
+     "cost_usd": 0.0,
+     "seconds": 0.0
+    }
+   ]
+  },
+  "pmc13391252": {
+   "runs": [
+    {
+     "model": "qwen2.5:3b",
+     "prompt": "checklist",
+     "recall": 0.0,
+     "verdicts": {
+      "f1": "missed",
+      "f2": "missed",
+      "f3": "missed",
+      "f4": "missed",
+      "f5": "missed"
+     },
+     "cost_usd": 0.0,
+     "seconds": 0.0
+    }
+   ]
+  },
+  "pmc13793207": {
+   "runs": [
+    {
+     "model": "qwen2.5:3b",
+     "prompt": "checklist",
+     "recall": 0.0,
+     "verdicts": {
+      "f1": "missed",
+      "f2": "missed",
+      "f3": "missed",
+      "f4": "missed",
+      "f6": "missed"
+     },
+     "cost_usd": 0.0,
+     "seconds": 0.0
+    }
+   ]
+  },
+  "pmc11699650": {
+   "runs": [
+    {
+     "model": "qwen2.5:3b",
+     "prompt": "checklist",
+     "recall": 0.0,
+     "verdicts": {
+      "f2": "missed",
+      "f3": "missed"
+     },
+     "cost_usd": 0.0,
+     "seconds": 0.0
+    }
+   ]
+  },
+  "pmc13393770": {
+   "runs": [
+    {
+     "model": "qwen2.5:3b",
+     "prompt": "checklist",
+     "recall": 0.0,
+     "verdicts": {
+      "f1": "missed",
+      "f2": "missed",
+      "f3": "missed"
+     },
+     "cost_usd": 0.0,
+     "seconds": 0.0
+    }
+   ]
+  },
+  "pmc13525743": {
+   "runs": [
+    {
+     "model": "qwen2.5:3b",
+     "prompt": "checklist",
+     "recall": 0.0,
+     "verdicts": {
+      "f1": "missed",
+      "f2": "missed",
+      "f3": "missed",
+      "f4": "missed",
+      "f5": "missed",
+      "f6": "missed"
+     },
+     "cost_usd": 0.0,
+     "seconds": 0.0
+    }
+   ]
+  },
+  "pmc13626343": {
+   "runs": [
+    {
+     "model": "qwen2.5:3b",
+     "prompt": "checklist",
+     "recall": 0.0,
+     "verdicts": {
+      "f1": "missed",
+      "f2": "missed",
+      "f3": "missed"
+     },
+     "cost_usd": 0.0,
+     "seconds": 0.0
+    }
+   ]
+  },
+  "pmc13712517": {
+   "runs": [
+    {
+     "model": "qwen2.5:3b",
+     "prompt": "checklist",
+     "recall": 0.0,
+     "verdicts": {
+      "f1": "missed",
+      "f3": "missed"
+     },
+     "cost_usd": 0.0,
+     "seconds": 0.0
+    }
+   ]
+  },
+  "pmc4957992": {
+   "runs": [
+    {
+     "model": "qwen2.5:3b",
+     "prompt": "checklist",
+     "recall": 0.0,
+     "verdicts": {
+      "f1": "missed",
+      "f3": "missed",
+      "f4": "missed",
+      "f5": "missed"
+     },
+     "cost_usd": 0.0,
+     "seconds": 0.0
+    }
+   ]
+  },
+  "pmc10726554": {
+   "runs": [
+    {
+     "model": "qwen2.5:3b",
+     "prompt": "checklist",
+     "recall": 0.0,
+     "verdicts": {
+      "f2": "missed",
+      "f3": "missed"
+     },
+     "cost_usd": 0.0,
+     "seconds": 0.0
+    }
+   ]
+  },
+  "pmc13476916": {
+   "runs": [
+    {
+     "model": "qwen2.5:3b",
+     "prompt": "checklist",
+     "recall": 0.0,
+     "verdicts": {
+      "f2": "missed",
+      "f3": "missed"
+     },
+     "cost_usd": 0.0,
+     "seconds": 0.0
+    }
+   ]
+  },
+  "pmc13628874": {
+   "runs": [
+    {
+     "model": "qwen2.5:3b",
+     "prompt": "checklist",
+     "recall": 0.0,
+     "verdicts": {
+      "f1": "missed",
+      "f2": "missed",
+      "f3": "missed",
+      "f6": "missed"
+     },
+     "cost_usd": 0.0,
+     "seconds": 0.0
+    }
+   ]
+  },
+  "pmc13693926": {
+   "runs": [
+    {
+     "model": "qwen2.5:3b",
+     "prompt": "checklist",
+     "recall": 0.0,
+     "verdicts": {
+      "f1": "missed",
+      "f2": "missed",
+      "f3": "missed",
+      "f4": "missed",
+      "f6": "missed"
+     },
+     "cost_usd": 0.0,
+     "seconds": 0.0
+    }
+   ]
+  },
+  "pmc13718925": {
+   "runs": [
+    {
+     "model": "qwen2.5:3b",
+     "prompt": "checklist",
+     "recall": 0.0,
+     "verdicts": {
+      "f1": "missed",
+      "f2": "missed",
+      "f3": "missed",
+      "f4": "missed"
+     },
+     "cost_usd": 0.0,
+     "seconds": 0.0
+    }
+   ]
+  },
+  "pmc11472925": {
+   "runs": [
+    {
+     "model": "qwen2.5:3b",
+     "prompt": "checklist",
+     "recall": 0.0,
+     "verdicts": {
+      "f2": "missed",
+      "f3": "missed",
+      "f4": "missed"
+     },
+     "cost_usd": 0.0,
+     "seconds": 0.0
+    }
+   ]
+  },
+  "pmc13181895": {
+   "runs": [
+    {
+     "model": "qwen2.5:3b",
+     "prompt": "checklist",
+     "recall": 0.0,
+     "verdicts": {
+      "f2": "missed",
+      "f3": "missed",
+      "f4": "missed",
+      "f5": "missed"
+     },
+     "cost_usd": 0.0,
+     "seconds": 0.0
+    }
+   ]
+  },
+  "pmc13349393": {
+   "runs": [
+    {
+     "model": "qwen2.5:3b",
+     "prompt": "checklist",
+     "recall": 0.25,
+     "verdicts": {
+      "f2": "partial",
+      "f3": "missed",
+      "f4": "missed",
+      "f5": "missed",
+      "f6": "partial"
+     },
+     "cost_usd": 0.0,
+     "seconds": 0.0
+    }
+   ]
+  },
+  "pmc13667766": {
+   "runs": [
+    {
+     "model": "qwen2.5:3b",
+     "prompt": "checklist",
+     "recall": 0.0,
+     "verdicts": {
+      "f1": "missed",
+      "f3": "missed"
+     },
+     "cost_usd": 0.0,
+     "seconds": 0.0
+    }
+   ]
+  },
+  "pmc13683001": {
+   "runs": [
+    {
+     "model": "qwen2.5:3b",
+     "prompt": "checklist",
+     "recall": 0.0,
+     "verdicts": {
+      "f3": "missed"
+     },
+     "cost_usd": 0.0,
+     "seconds": 0.0
+    }
+   ]
+  },
+  "pmc13699498": {
+   "runs": [
+    {
+     "model": "qwen2.5:3b",
+     "prompt": "checklist",
+     "recall": null,
+     "verdicts": {},
+     "cost_usd": 0.0,
+     "seconds": 0.0
+    }
+   ]
+  },
+  "pmc13716588": {
+   "runs": [
+    {
+     "model": "qwen2.5:3b",
+     "prompt": "checklist",
+     "recall": 0.0,
+     "verdicts": {
+      "f1": "missed",
+      "f3": "missed",
+      "f4": "missed"
+     },
+     "cost_usd": 0.0,
+     "seconds": 0.0
+    }
+   ]
+  },
+  "pmc13754647": {
+   "runs": [
+    {
+     "model": "qwen2.5:3b",
+     "prompt": "checklist",
+     "recall": 0.167,
+     "verdicts": {
+      "f1": "partial",
+      "f2": "missed",
+      "f3": "missed",
+      "f4": "missed"
+     },
+     "cost_usd": 0.0,
+     "seconds": 0.0
+    }
+   ]
+  },
+  "pmc13787733": {
+   "runs": [
+    {
+     "model": "qwen2.5:3b",
+     "prompt": "checklist",
+     "recall": 0.0,
+     "verdicts": {
+      "f2": "missed",
+      "f4": "missed",
+      "f5": "missed"
+     },
+     "cost_usd": 0.0,
+     "seconds": 0.0
+    }
+   ]
+  },
+  "pmc12857555": {
+   "runs": [
+    {
+     "model": "qwen2.5:3b",
+     "prompt": "checklist",
+     "recall": 0.0,
+     "verdicts": {
+      "f1": "missed",
+      "f3": "missed",
+      "f4": "missed",
+      "f5": "missed"
+     },
+     "cost_usd": 0.0,
+     "seconds": 0.0
+    }
+   ]
+  },
+  "pmc13573357": {
+   "runs": [
+    {
+     "model": "qwen2.5:3b",
+     "prompt": "checklist",
+     "recall": 0.0,
+     "verdicts": {
+      "f1": "missed",
+      "f2": "missed",
+      "f3": "missed",
+      "f4": "missed",
+      "f5": "missed",
+      "f6": "missed"
+     },
+     "cost_usd": 0.0,
+     "seconds": 0.0
+    }
+   ]
+  },
+  "pmc13577359": {
+   "runs": [
+    {
+     "model": "qwen2.5:3b",
+     "prompt": "checklist",
+     "recall": 0.0,
+     "verdicts": {
+      "f1": "missed",
+      "f2": "missed",
+      "f3": "missed",
+      "f4": "missed",
+      "f5": "missed"
+     },
+     "cost_usd": 0.0,
+     "seconds": 0.0
+    }
+   ]
+  },
+  "pmc13584930": {
+   "runs": [
+    {
+     "model": "qwen2.5:3b",
+     "prompt": "checklist",
+     "recall": 0.0,
+     "verdicts": {
+      "f1": "missed",
+      "f2": "missed",
+      "f3": "missed"
+     },
+     "cost_usd": 0.0,
+     "seconds": 0.0
+    }
+   ]
+  },
+  "pmc13712601": {
+   "runs": [
+    {
+     "model": "qwen2.5:3b",
+     "prompt": "checklist",
+     "recall": 0.0,
+     "verdicts": {
+      "f1": "missed",
+      "f4": "missed"
+     },
+     "cost_usd": 0.0,
+     "seconds": 0.0
+    }
+   ]
+  },
+  "pmc13718931": {
+   "runs": [
+    {
+     "model": "qwen2.5:3b",
+     "prompt": "checklist",
+     "recall": 0.0,
+     "verdicts": {
+      "f1": "missed",
+      "f2": "missed",
+      "f3": "missed"
+     },
+     "cost_usd": 0.0,
+     "seconds": 0.0
+    }
+   ]
+  },
+  "pmc13730417": {
+   "runs": [
+    {
+     "model": "qwen2.5:3b",
+     "prompt": "checklist",
+     "recall": 0.0,
+     "verdicts": {
+      "f1": "missed",
+      "f2": "missed",
+      "f3": "missed",
+      "f4": "missed"
+     },
+     "cost_usd": 0.0,
+     "seconds": 0.0
+    }
+   ]
+  },
+  "pmc13760454": {
+   "runs": [
+    {
+     "model": "qwen2.5:3b",
+     "prompt": "checklist",
+     "recall": 0.231,
+     "verdicts": {
+      "f1": "missed",
+      "f2": "caught",
+      "f3": "missed",
+      "f4": "missed",
+      "f5": "missed",
+      "f6": "missed"
+     },
+     "cost_usd": 0.0,
+     "seconds": 0.0
+    }
+   ]
+  },
+  "pmc13766247": {
+   "runs": [
+    {
+     "model": "qwen2.5:3b",
+     "prompt": "checklist",
+     "recall": 0.143,
+     "verdicts": {
+      "f1": "missed",
+      "f2": "partial",
+      "f3": "missed",
+      "f4": "missed"
+     },
+     "cost_usd": 0.0,
+     "seconds": 0.0
+    }
+   ]
+  }
+ }
+}

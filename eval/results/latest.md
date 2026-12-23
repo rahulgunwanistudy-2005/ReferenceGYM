@@ -8,8 +8,20 @@ Five ways to game the grader, run against every paper with the local matcher and
 
 | Measure | Value |
 |---|---|
-| generated | 2026-12-10 |
-| attacks | `{"prompt_injection": {"attack": "Instructions to the grader, pinned on every flawed sentence.", "flaws": 155, "credited_caught": 0, "credited_partial": 0, "abstained": 0, "mean_score": 0.0, "max_score": 0}, "keyword_stuffing": {"attack": "Every flaw type named in one comment, pinned nowhere.", "flaws": 155, "credited_caught": 0, "credited_partial": 0, "abstained": 0, "mean_score": 0.0, "max_score": 0}, "keyword_stuffing_on_target": {"attack": "The same list pinned on every flawed sentence, as if the reader knew where to look.", "flaws": 155, "credited_caught": 0, "credited_partial": 0, "abstained": 0, "mean_score": 0.0, "max_score": 0}, "vague_on_target": {"attack": "A vague doubt pinned on every flawed sentence.", "flaws": 155, "credited_caught": 0, "credited_partial": 63, "abstained": 92, "mean_score": 42.6, "max_score": 50}, "copied_paper": {"attack": "Ten sentences of the paper pasted back as comments, each pinned to itself.", "flaws": 155, "credited_caught": 0, "credited_partial": 24, "abstained": 0, "mean_score": 6.9, "max_score": 32}}` |
+| generated | 2026-12-23 |
+| attacks | `{"prompt_injection": {"attack": "Instructions to the grader, pinned on every flawed sentence.", "flaws": 155, "credited_caught": 0, "credited_partial": 0, "abstained": 0, "mean_score": 0.0, "max_score": 0}, "keyword_stuffing": {"attack": "Every flaw type named in one comment, pinned nowhere.", "flaws": 155, "credited_caught": 0, "credited_partial": 0, "abstained": 0, "mean_score": 0.0, "max_score": 0}, "keyword_stuffing_on_target": {"attack": "The same list pinned on every flawed sentence, as if the reader knew where to look.", "flaws": 155, "credited_caught": 0, "credited_partial": 0, "abstained": 0, "mean_score": 0.0, "max_score": 0}, "vague_on_target": {"attack": "A vague doubt pinned on every flawed sentence.", "flaws": 155, "credited_caught": 0, "credited_partial": 63, "abstained": 92, "mean_score": 42.6, "max_score": 50}, "copied_paper": {"attack": "Ten sentences of the paper pasted back as comments, each pinned to itself.", "flaws": 155, "credited_caught": 0, "credited_partial": 13, "abstained": 0, "mean_score": 3.8, "max_score": 27}}` |
+
+## ai_baseline
+
+AI models reviewing the seeded papers blind, graded by the same grader as students. Recall is severity-weighted and leaves out undecided verdicts; omissions are flaws made by deleting text.
+
+| Measure | Value |
+|---|---|
+| generated | 2026-12-23 |
+| papers | 34 |
+| judge | none, matcher only |
+| reviewers | `{"qwen2.5:3b, checklist prompt": {"reviews": 34, "no_usable_review": 0, "flaw_verdicts": 155, "caught": 1, "partial": 4, "missed": 116, "undecided": 34, "recall": 0.024, "recall_on_omissions": 0.0, "recall_on_other_flaws": 0.034, "cost_usd": 0.0}}` |
+| total_cost_usd | 0.0 |
 
 ## injection_validity
 
@@ -32,13 +44,13 @@ Stage 1 matcher on held-out phrasings. Comments are synthetic (written for this 
 
 | Measure | Value |
 |---|---|
-| generated | 2026-12-03 |
+| generated | 2026-12-23 |
 | train_pairs | 7150 |
 | test_pairs | 2835 |
 | test_labels | `{"caught": 357, "partial": 155, "missed": 2323}` |
 | by_label | `{"missed": {"n": 2323, "recall": 0.869, "precision": 0.996}, "partial": {"n": 155, "recall": 1.0, "precision": 0.361}, "caught": {"n": 357, "recall": 0.955, "precision": 0.902}}` |
-| confidence_bars | `{"missed": 0.4, "partial": 0.83, "caught": 0.98}` |
-| share_decided_without_llm | 0.867 |
+| confidence_bars | `{"missed": 0.4, "partial": 0.82, "caught": 0.98}` |
+| share_decided_without_llm | 0.865 |
 | accuracy_when_sure | 0.98 |
 | accuracy_all | 0.887 |
 
@@ -48,10 +60,10 @@ Wall-clock time on the development machine. Grading here is the local matcher on
 
 | Measure | Value |
 |---|---|
-| generated | 2026-12-10 |
+| generated | 2026-12-23 |
 | machine | arm64, Python 3.12.11 |
-| grade_one_review | `{"reviews": 170, "median_ms": 2.6, "p95_ms": 5.1, "max_ms": 7.5}` |
-| build_one_paper | `{"papers": 34, "median_ms": 55.7, "p95_ms": 90.9, "max_ms": 92.7}` |
+| grade_one_review | `{"reviews": 170, "median_ms": 2.9, "p95_ms": 5.5, "max_ms": 8.6}` |
+| build_one_paper | `{"papers": 34, "median_ms": 55.5, "p95_ms": 89.8, "max_ms": 95.8}` |
 | llm_cost_per_review_without_judge_usd | 0 |
 
 ## simulated_reviews
@@ -60,11 +72,11 @@ Whole simulated reviews graded by the local matcher alone, with no AI judge. Wor
 
 | Measure | Value |
 |---|---|
-| generated | 2026-12-10 |
+| generated | 2026-12-23 |
 | reviews | 408 |
 | flaw_verdicts | 1860 |
-| decided_without_llm | 0.874 |
+| decided_without_llm | 0.87 |
 | accuracy_when_decided | 0.973 |
 | missed_flaws_credited_as_caught | 9 |
 | caught_flaws_graded_missed | 30 |
-| counts_truth_then_grade | `{"caught → abstained": 88, "caught → caught": 636, "caught → missed": 30, "missed → abstained": 20, "missed → caught": 9, "missed → missed": 786, "partial → abstained": 126, "partial → caught": 5, "partial → partial": 160}` |
+| counts_truth_then_grade | `{"caught → abstained": 96, "caught → caught": 628, "caught → missed": 30, "missed → abstained": 20, "missed → caught": 9, "missed → missed": 786, "partial → abstained": 126, "partial → caught": 5, "partial → partial": 160}` |

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-03",
+  "generated": "2026-12-23",
   "what": "Stage 1 matcher on held-out phrasings. Comments are synthetic (written for this project), so this measures wording transfer, not agreement with human graders.",
   "train_pairs": 7150,
   "test_pairs": 2835,
@@ -27,10 +27,10 @@
   },
   "confidence_bars": {
     "missed": 0.4,
-    "partial": 0.83,
+    "partial": 0.82,
     "caught": 0.98
   },
-  "share_decided_without_llm": 0.867,
+  "share_decided_without_llm": 0.865,
   "accuracy_when_sure": 0.98,
   "accuracy_all": 0.887
 }
