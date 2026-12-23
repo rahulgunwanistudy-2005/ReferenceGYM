@@ -13,7 +13,7 @@ import argparse
 import hashlib
 import json
 import time
-from collections import defaultdict
+from collections import Counter, defaultdict
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -24,12 +24,13 @@ from engine.builder import PracticeItem
 from engine.catalogue import DATA, load_item, load_manifest
 from engine.grader import Grader
 from engine.grader.judge import Judge
-from engine.llm import LLM, RateLimited
+from engine.llm import LLM, LLMError, RateLimited
 from engine.llm.client import Provider, RawResponse
 from engine.llm.providers import chain
 from eval.report import publish
 
 CACHE = DATA / "cache"
+MIN_REVIEWERS = 3  # one weak model says little about how hard a flaw is to find
 CREDIT = {"caught": 1.0, "partial": 0.5, "missed": 0.0}
 
 
@@ -106,14 +107,17 @@ def main() -> None:
         "--models", default=settings().judge_models, help="reviewers, comma-separated"
     )
     parser.add_argument("--prompts", default=",".join(PROMPTS))
-    parser.add_argument("--judge", default=settings().judge_models, help="grades close calls")
+    parser.add_argument(
+        "--judge", default=settings().judge_models, help="grades close calls, or none"
+    )
     parser.add_argument("--max-cost", type=float, default=5.0, help="stop above this many US$")
     args = parser.parse_args()
 
     cache = FileCache(CACHE)
-    grader = Grader(Judge(LLM(providers(args.judge), cache)))
+    grader = Grader(None if args.judge == "none" else Judge(LLM(providers(args.judge), cache)))
     reviewers = [LLM(p, cache) for p in providers(args.models)]
     runs: list[BaselineRun] = []
+    failed: Counter[str] = Counter()
     spent = 0.0
     for entry in load_manifest():
         item = _item(entry.item_id)
@@ -121,21 +125,30 @@ def main() -> None:
             for prompt in args.prompts.split(","):
                 if spent > args.max_cost:
                     raise SystemExit(f"Stopped at US${spent:.2f}; raise --max-cost to go on.")
-                done = patiently(item, llm, prompt, grader)
+                try:
+                    done = patiently(item, llm, prompt, grader)
+                except LLMError as e:
+                    failed[f"{llm.model}, {prompt} prompt"] += 1
+                    print(f"{item.id} {llm.model} {prompt}: no usable review ({str(e)[:120]})")
+                    continue
                 spent += done.cost_usd
                 runs.append(done)
-                print(f"{item.id} {llm.model} {prompt}: recall {_recall(done):.2f}, US${spent:.3f}")
+                print(
+                    f"{item.id} {llm.model} {prompt}: recall {_recall(done)}, US${spent:.3f}",
+                    flush=True,
+                )
 
     items: dict[str, Any] = defaultdict(lambda: {"runs": []})
     for r in runs:
         items[r.item_id]["runs"].append({
-            "model": r.model, "prompt": r.prompt, "recall": round(r.card.recall, 3),
+            "model": r.model, "prompt": r.prompt, "recall": _mean([_recall(r)]),
             "verdicts": {g.flaw_id: g.verdict for g in r.card.grades if not g.abstained},
             "cost_usd": round(r.cost_usd, 5), "seconds": round(r.seconds, 1),
         })  # fmt: skip
     for item_id, entry in items.items():
         cards = [r.card for r in runs if r.item_id == item_id]
-        entry["findability"] = findability(_item(item_id), cards)
+        if len(cards) >= MIN_REVIEWERS:
+            entry["findability"] = findability(_item(item_id), cards)
     (DATA / "baseline.json").write_text(json.dumps({"items": items}, indent=1) + "\n")
 
     groups: dict[str, list[BaselineRun]] = defaultdict(list)
@@ -147,8 +160,13 @@ def main() -> None:
             "what": "AI models reviewing the seeded papers blind, graded by the same grader as "
             "students. Recall is severity-weighted; omissions are flaws made by deleting text.",
             "papers": len(items),
+            "judge": "none, matcher only" if args.judge == "none" else args.judge,
             "reviewers": {
                 name: {
+                    "reviews": len(rs),
+                    "no_usable_review": failed[name],
+                    "flaw_verdicts": sum(len(r.card.grades) for r in rs),
+                    "undecided": sum(g.abstained for r in rs for g in r.card.grades),
                     "recall": _mean([_recall(r) for r in rs]),
                     "recall_on_omissions": _mean([_recall(r, True) for r in rs]),
                     "recall_on_other_flaws": _mean([_recall(r, False) for r in rs]),

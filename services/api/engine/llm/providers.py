@@ -21,6 +21,7 @@ PRICES: dict[str, tuple[float, float]] = {
     "claude-opus-5-5": (4.00, 20.00),
 }
 _TIMEOUT_SECONDS = 90
+_LOCAL_TIMEOUT_SECONDS = 600  # a laptop reading a whole paper is slow
 
 
 class GeminiProvider:
@@ -99,12 +100,17 @@ class OpenAICompatibleProvider:
     """
 
     def __init__(
-        self, base_url: str, api_key: str, model: str, transport: httpx.BaseTransport | None = None
+        self,
+        base_url: str,
+        api_key: str,
+        model: str,
+        transport: httpx.BaseTransport | None = None,
+        timeout: float = _TIMEOUT_SECONDS,
     ) -> None:
         self._client = httpx.Client(
             base_url=base_url.rstrip("/"),
             headers={"Authorization": f"Bearer {api_key}"},
-            timeout=_TIMEOUT_SECONDS,
+            timeout=timeout,
             transport=transport,
         )
         self.model = model
@@ -187,7 +193,9 @@ def _one(name: str, model: str, env: Mapping[str, str]) -> Provider | None:
         return ClaudeProvider(key, model) if key else None
     if name == "ollama":
         url = env.get("OLLAMA_URL", "")
-        return OpenAICompatibleProvider(url, "ollama", model) if url else None
+        if not url:
+            return None
+        return OpenAICompatibleProvider(url, "ollama", model, timeout=_LOCAL_TIMEOUT_SECONDS)
     if name == "custom":
         url = env.get("CUSTOM_LLM_URL", "")
         return OpenAICompatibleProvider(url, env.get("CUSTOM_LLM_KEY", ""), model) if url else None
