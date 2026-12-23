@@ -48,9 +48,10 @@ Every number below comes from a script in [`eval/`](eval) and is published on th
 | Study | Result |
 | --- | --- |
 | Planted flaws re-proved on the final papers | 155 of 155; 0 false fires on the unchanged papers; 34 of 34 papers rebuilt byte-identically |
-| Grader on 408 simulated reviews, no AI judge | Decided 87.4% of verdicts on its own, 97.3% accurate when it did |
+| Grader on 408 simulated reviews, no AI judge | Decided 87.0% of verdicts on its own, 97.3% accurate when it did |
 | Prompt injection, keyword stuffing | 0 flaws credited |
-| Grading time | 2.6 ms median per review on a laptop, before any AI judge call |
+| One small AI model reviewing all 34 papers blind (`qwen2.5:3b`, run on a laptop) | Of 155 flaws: 1 caught, 4 partly, 116 missed, 34 undecided. It says nothing about stronger models |
+| Grading time | 2.9 ms median per review on a laptop, before any AI judge call |
 
 See [docs/MODEL_CARD.md](docs/MODEL_CARD.md) and [docs/LIMITATIONS.md](docs/LIMITATIONS.md) for what these do and don't show.
 

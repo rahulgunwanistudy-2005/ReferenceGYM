@@ -18,6 +18,7 @@ Deadline: the Devpost header says **Dec 25, 2026, 5:00 pm EST**; the body text s
 | Lighthouse, mobile, on a local production build | 100 for performance, accessibility and best practices on the landing page, paper list, reader and proof page |
 | Evaluation: injection validity, simulated reviews, adversarial, performance | Done, published on /proof |
 | Devpost text, video script, screenshots, GIF | Written; links and recording to add |
+| Blind AI reviewer | One small local model (`qwen2.5:3b`) on all 34 papers, published on /proof. Stronger models need an API key |
 | Deploy | Blueprint and config ready; rehearsed from a fresh clone; needs a Render and a Vercel account |
 | Agreement study (kappa) | Labelling page and script ready; needs two people |
 | Adaption matcher | Dataset export ready; no model trained |

@@ -10,7 +10,7 @@ The same points, in plainer words, are on the site at /limits. Numbers are on /p
 
 ## The grader
 
-- **Trained and tested on synthetic comments.** The matcher's training and test comments were written for this project from templates. Agreement with human markers has not been measured yet. Expect more abstentions, and some wrong verdicts, on real reviews.
+- **Trained and tested on synthetic comments.** The matcher's training and test comments were written for this project from templates. Agreement with human markers has not been measured yet. Expect more abstentions, and some wrong verdicts, on real reviews: on the first prose it had not been trained on, reviews by a small AI model, the matcher wrongly credited all 6 flaws it called caught. That fault is fixed, but the fix has not been tested on fresh reviews.
 - **Abstentions leave the score provisional.** A flaw that needs a human look is left out of recall until someone settles it. A review with many abstentions has a score computed over few flaws.
 - **Vague comments on the right sentence earn partial credit.** That is what partial means in the rubric, and the adversarial study shows it: a vague doubt pinned on every flawed sentence averages 42.6 out of 100. It can only be reached by someone who already knows where the flaws are.
 - **The checklist rule is a threshold.** A comment that names seven or more kinds of flaw earns nothing. A shorter list is not caught by the rule and is graded like any other comment.
@@ -37,4 +37,4 @@ The same points, in plainer words, are on the site at /limits. Numbers are on /p
 
 ## Not yet measured
 
-Agreement with human markers (kappa), AI reviewers on the same papers, whether practising improves real reviews, and the judge's cost per review in production. Each has a script or page ready; see [PLAN.md](PLAN.md).
+Agreement with human markers (kappa), strong AI reviewers on the same papers (only a 3-billion-parameter model has been run), whether practising improves real reviews, and the judge's cost per review in production. Each has a script or page ready; see [PLAN.md](PLAN.md).

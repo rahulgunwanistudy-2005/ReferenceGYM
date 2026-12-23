@@ -46,22 +46,23 @@ Practising is hard because there is normally no answer key. We make one.
 
 Next.js 16 and React 19 for the site, with all 34 papers prerendered. FastAPI, SQLAlchemy and Postgres for the API, with a job queue in Postgres and live progress over server-sent events. A pure-Python engine for parsing, seeding, proving and grading.
 
-The checks run in CI on every push: strict typing, 188 Python tests with 96% coverage of the engine, unit tests for the site, and the whole judge path in a real browser on desktop and phone with accessibility checks.
+The checks run in CI on every push: strict typing, 191 Python tests with 96% coverage of the engine, unit tests for the site, and the whole judge path in a real browser on desktop and phone with accessibility checks.
 
 ## What we measured
 
 | Question | Result |
 | --- | --- |
 | Are the planted flaws real? | 155 of 155 proven by code; the same checks fired 0 times on the original papers |
-| Can the grader be trusted? | On 408 simulated reviews it decided 87.4% of verdicts without an AI judge, and was right on 97.3% of those |
+| Can the grader be trusted? | On 408 simulated reviews it decided 87.0% of verdicts without an AI judge, and was right on 97.3% of those |
 | Can it be gamed? | Prompt injection and naming every flaw type at once earned nothing |
-| Is it fast? | 2.6 ms median to grade a review on a laptop, before any AI judge call |
+| Is it fast? | 2.9 ms median to grade a review on a laptop, before any AI judge call |
 
 The simulated reviews were written by us, so they test wording, not agreement with human markers.
 
 ## Challenges
 
 - **Our first grader was easy to fool.** We attacked it before anyone else could. A comment listing every kind of flaw, pinned on the right sentences, was credited with 109 catches. Now only the reviewer's own words count, a list of everything counts as nothing, and the attack is a permanent test.
+- **Then it was too kind to fluent nonsense.** We ran a small AI model over all 34 papers and read every flaw it was credited with. All 6 "catches" were wrong: the comments used the right words about the wrong thing. A catch now has to point at the flaw, cite its numbers, or say what is missing. After the fix the model has 1 catch in 155 flaws, and that one is debatable.
 - **Planting flaws that are unarguable.** Early versions planted changes a careful reader could defend. We cut every operator back to changes that code can prove.
 
 ## What we learned
@@ -70,7 +71,8 @@ Proof has to come before AI. Once the answer key was certain, everything after i
 
 ## Limits
 
-- The grader has not yet been compared with human markers.
+- The grader has not yet been compared with human markers, and the fix above has not been tested on fresh reviews.
+- The only AI reviewer we ran is a 3-billion-parameter model on a laptop. It says nothing about the strongest ones.
 - We have not yet tested whether practice here improves real reviews.
 - A vague doubt pinned on exactly the right sentence earns partial credit.
 - It trains ten kinds of flaw. Novelty, ethics and fit of method are not tested, and a score here should not grade a student without a person reading the review.

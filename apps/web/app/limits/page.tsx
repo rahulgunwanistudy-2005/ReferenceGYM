@@ -52,6 +52,10 @@ export default function Limits() {
           <Link href="/proof">proof page</Link> gives the numbers and says what is not yet measured.
         </li>
         <li>
+          It is weaker on writing unlike ours. The first time it graded reviews by an AI model, all six flaws it
+          marked as caught were wrong. We fixed the cause, but haven’t tested the fix on fresh reviews.
+        </li>
+        <li>
           Don’t use a score from Referee Gym to grade a student without a person reading the review too.
         </li>
       </ul>
