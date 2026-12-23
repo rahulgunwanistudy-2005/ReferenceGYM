@@ -13,11 +13,17 @@ const runName = (r: BaselineRun) => `${r.model}, ${r.prompt} prompt`;
 
 function Comparison({ flaws, grades, runs }: { flaws: Flaw[]; grades: Map<string, FlawGrade>; runs: BaselineRun[] }) {
   const aiFound = (f: Flaw) => runs.some((r) => r.verdicts[f.id] && r.verdicts[f.id] !== "missed");
-  const onlyYou = flaws.filter((f) => found(grades.get(f.id)) && !aiFound(f));
+  // A verdict the grader left open is not a miss, so it can't count as one here.
+  const aiMissed = (f: Flaw) => runs.every((r) => r.verdicts[f.id] === "missed");
+  const onlyYou = flaws.filter((f) => found(grades.get(f.id)) && aiMissed(f));
   const onlyAi = flaws.filter((f) => !found(grades.get(f.id)) && aiFound(f));
 
   return (
     <>
+      <p className="muted">
+        Reviewed blind by {[...new Set(runs.map((r) => r.model))].join(" and ")}. Other models may find more or less: in
+        the published test, the best single system caught 71 of 100 errors and the worst caught 30.
+      </p>
       <section>
         <h2>What you caught that AI missed</h2>
         {onlyYou.length ? (
@@ -29,7 +35,7 @@ function Comparison({ flaws, grades, runs }: { flaws: Flaw[]; grades: Map<string
             ))}
           </ul>
         ) : (
-          <p className="muted">Nothing this time: every flaw you found, at least one AI reviewer found too.</p>
+          <p className="muted">Nothing we can be sure of this time.</p>
         )}
       </section>
       {onlyAi.length > 0 && (
@@ -69,7 +75,7 @@ function Comparison({ flaws, grades, runs }: { flaws: Flaw[]; grades: Map<string
                   <td>{grades.get(f.id) && <Verdict grade={grades.get(f.id)!} />}</td>
                   {runs.map((r) => (
                     <td key={runName(r)}>
-                      <Verdict grade={{ verdict: r.verdicts[f.id] ?? "missed", abstained: false }} />
+                      <Verdict grade={{ verdict: r.verdicts[f.id] ?? "missed", abstained: !(f.id in r.verdicts) }} />
                     </td>
                   ))}
                 </tr>

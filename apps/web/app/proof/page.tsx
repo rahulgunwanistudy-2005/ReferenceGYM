@@ -54,7 +54,15 @@ const results = evalJson as unknown as {
     papers: number;
     reviewers: Record<
       string,
-      { recall: number | null; recall_on_omissions: number | null; recall_on_other_flaws: number | null; cost_usd: number }
+      {
+        reviews: number;
+        flaw_verdicts: number;
+        undecided: number;
+        recall: number | null;
+        recall_on_omissions: number | null;
+        recall_on_other_flaws: number | null;
+        cost_usd: number;
+      }
     >;
   };
 };
@@ -91,14 +99,17 @@ function AiBaseline({ study }: { study: NonNullable<typeof results.ai_baseline> 
     <section className={styles.section}>
       <h2>AI reviewers on the same papers</h2>
       <p className={styles.note}>
-        Each model read every one of the {study.papers} seeded papers blind and wrote a review. Its comments went
-        through the same grader as a student’s.
+        Each model read the seeded papers blind and wrote a review of each. Its comments went through the same matcher
+        as a student’s. Recall leaves out the verdicts the grader could not decide, so read it with that count beside
+        it. These numbers describe the models named here and no others.
       </p>
       <div className={styles.scroll} tabIndex={0} role="region" aria-label="AI reviewer recall">
         <table className={styles.table}>
           <thead>
             <tr>
               <th scope="col">Reviewer</th>
+              <th scope="col">Reviews</th>
+              <th scope="col">Undecided</th>
               <th scope="col">Recall</th>
               <th scope="col">On things left out</th>
               <th scope="col">On everything else</th>
@@ -109,6 +120,10 @@ function AiBaseline({ study }: { study: NonNullable<typeof results.ai_baseline> 
             {Object.entries(study.reviewers).map(([name, r]) => (
               <tr key={name}>
                 <th scope="row">{name}</th>
+                <td>{r.reviews}</td>
+                <td>
+                  {r.undecided} of {r.flaw_verdicts}
+                </td>
                 <td>{share(r.recall)}</td>
                 <td>{share(r.recall_on_omissions)}</td>
                 <td>{share(r.recall_on_other_flaws)}</td>

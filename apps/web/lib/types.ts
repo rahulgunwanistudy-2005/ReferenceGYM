@@ -122,7 +122,8 @@ export interface Flaw {
 export interface BaselineRun {
   model: string;
   prompt: string;
-  recall: number;
+  recall: number | null;
+  /** Flaws the grader could not decide for this review are left out. */
   verdicts: Record<string, Verdict>;
 }
 
