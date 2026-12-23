@@ -21,3 +21,13 @@ What was built when, and what changed on the way. The commit history has the det
 - Fixed on the way in the browser: a tabular-numbers font setting that spread punctuation, a practice paper id that pointed at the wrong paper, an abstained flaw that also claimed “decided by the matcher”, “1 minutes”, and a coaching line that read badly.
 - End-to-end test of the judge path on desktop and phone with axe; screenshots; CI that runs all of it plus dependency audits.
 - AI baseline, agreement and Adaption export scripts, ready for keys and people.
+
+## Dec 11: any free AI provider
+
+- The judge became a chain of providers. A rate-limited one hands over to the next at once, so grading doesn't depend on one free tier. Groq, OpenRouter, Mistral, a local Ollama and custom servers share one adapter.
+
+## Dec 23: the submission package
+
+- Lighthouse on a production build: 100 for performance, accessibility and best practices on the four main pages. It also showed that the `noindex` rule for seeded papers was hiding the paper list; fixed, with a test.
+- Reading the comparison page before its first real data turned up a dishonest default: a verdict the grader could not decide about an AI reviewer would have been shown as a miss. It now says so, and doesn't count.
+- Checked every cited statistic against its source. Devpost text, video script and a GIF of the red pen.

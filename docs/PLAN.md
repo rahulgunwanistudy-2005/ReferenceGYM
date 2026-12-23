@@ -4,33 +4,30 @@ What is built, what is left, and the decisions behind it. How the parts fit toge
 
 Pitch: "Referee Gym seeds provable flaws into real papers and grades your peer review against them — so students learn to catch what AI reviewers miss."
 
-Deadline: the Devpost header says **Dec 25, 2026, 5:00 pm EST**; the body text says Dec 7. Re-check at the start of every working day.
+Deadline: the Devpost header says **Dec 25, 2026, 5:00 pm EST**; the body text says Dec 7. Checked again on Dec 23: the header still says Dec 25, and the page says the date shown there governs.
 
-## Status on Dec 10
+## Status on Dec 23
 
 | Part | State |
 | --- | --- |
 | Engine: ingestion, ten operators with oracles, builder, renderer | Done. 155 flaws in 34 papers, all proven |
-| Grader: matcher, judge, abstention, override, anti-gaming | Done. The judge needs any one free key (Gemini, Groq, OpenRouter, Mistral) or a local Ollama |
+| Grader: matcher, judge chain, abstention, override, anti-gaming | Done. The judge needs any one free key (Gemini, Groq, OpenRouter, Mistral) or a local Ollama |
 | API, worker, Postgres queue, live progress | Done |
 | Site: landing, papers, desk, scorecard, red pen, you and the AI, progress, proof, limits, labelling | Done |
 | Tests and gates: ruff, mypy strict, pytest (96% engine coverage), eslint, tsc, vitest, Playwright with axe, audits | Done, in CI |
+| Lighthouse, mobile, on a local production build | 100 for performance, accessibility and best practices on the landing page, paper list, reader and proof page |
 | Evaluation: injection validity, simulated reviews, adversarial, performance | Done, published on /proof |
-| AI baseline on every paper | Script ready; needs any free key, waits out rate limits |
-| Agreement study (kappa) | Labelling page and script ready; needs two people |
-| Adaption matcher | Dataset export ready; needs an Adaption account |
+| Devpost text, video script, screenshots, GIF | Written; links and recording to add |
 | Deploy | Blueprint and config ready; needs Render, Vercel and a database |
-| Pilot with students, video, Devpost | Not started |
+| Agreement study (kappa) | Labelling page and script ready; needs two people |
+| Adaption matcher | Dataset export ready; no model trained |
+| Pilot with students, instructor mode | Not started; after the submission |
 
-## Remaining milestones
+## Before Dec 25, 5:00 pm EST
 
-| By | Deliverable |
-| --- | --- |
-| Dec 12 | Deploy; AI baseline run and published; tag `v1.0-dec7` submitted on Devpost |
-| Dec 16 | Two labellers through 30 reviews; kappa published |
-| Dec 19 | Adaption matcher trained on the export and compared with stage 1 on the held-out split |
-| Dec 22 | Pilot with students; video recorded |
-| Dec 24 | Freeze, full evaluation re-run, final Devpost edit |
+1. Deploy, then run the judge path against the live site.
+2. Record the video from [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md).
+3. Fill in the links in [DEVPOST.md](DEVPOST.md) and submit.
 
 ## Decisions that differ from the brief
 
