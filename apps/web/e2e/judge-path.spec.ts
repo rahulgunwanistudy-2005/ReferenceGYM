@@ -3,6 +3,8 @@ import { expect, test, type Page } from "@playwright/test";
 
 /** No serious or critical WCAG 2.1 AA problems on the page as it stands. */
 async function accessible(page: Page) {
+  // Text that is still fading in has less contrast than it ends up with.
+  await page.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)));
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
   const serious = violations.filter((v) => v.impact === "serious" || v.impact === "critical");
   expect(serious.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
