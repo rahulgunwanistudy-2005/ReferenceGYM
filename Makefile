@@ -3,7 +3,7 @@ API := services/api
 WEB := apps/web
 PY := cd $(API) && PYTHONPATH=.:../.. .venv/bin/python
 
-.PHONY: setup dev api web migrate seed export train eval baseline agreement adaption test check e2e screenshots
+.PHONY: setup dev api web migrate seed export train eval baseline agreement adaption test check e2e screenshots gif
 
 setup:
 	cd $(API) && uv sync
@@ -61,3 +61,6 @@ e2e:
 
 screenshots:
 	pnpm --dir $(WEB) screenshots
+
+gif:
+	pnpm --dir $(WEB) gif

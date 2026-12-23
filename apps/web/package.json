@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
-    "screenshots": "SCREENSHOTS=1 playwright test e2e/screenshots.spec.ts --project=desktop"
+    "screenshots": "SCREENSHOTS=1 playwright test e2e/screenshots.spec.ts --project=desktop",
+    "gif": "SCREENSHOTS=1 playwright test e2e/reveal-gif.spec.ts --project=desktop"
   },
   "dependencies": {
     "next": "16.5.0",
