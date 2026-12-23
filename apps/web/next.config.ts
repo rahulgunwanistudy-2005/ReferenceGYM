@@ -17,7 +17,7 @@ const nextConfig: NextConfig = {
     },
     {
       // Seeded papers carry planted errors; keep the raw files out of search results too.
-      source: "/:dir(papers|samples)/:file*",
+      source: "/:dir(papers|samples)/:file+",
       headers: [{ key: "X-Robots-Tag", value: "noindex" }],
     },
   ],
