@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   openGraph: { title: "Referee Gym", description: PITCH, type: "website" },
 };
 
-export const viewport: Viewport = { themeColor: "#dbe0db" };
+export const viewport: Viewport = { themeColor: "#f2f3ef" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

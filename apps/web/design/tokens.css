@@ -1,18 +1,26 @@
 /* The referee's desk: a blotter, a sheet of paper, and three writing instruments.
    Red pen = a planted flaw. Graphite = what the student wrote. Green ink = caught. */
 :root {
-  --desk: #dbe0db;
-  --desk-deep: #c9d0ca;
-  --paper: #fbfaf5;
-  --paper-shade: #f1efe6;
-  --ink: #1b2129;
+  /* A cool off-white desk, white sheets, and a forest-green stage the product sits on. */
+  --desk: #f2f3ef;
+  --desk-deep: #e1e4de;
+  --paper: #ffffff;
+  --paper-shade: #f6f7f3;
+  --ink: #14191d;
+  --ink-soft: #2a3238;
   --graphite: #545b61;
-  --graphite-wash: #d9dde0;
-  --rule: #cdd0c8;
+  --quiet: #7d847f;
+  --graphite-wash: #e4e8e6;
+  --rule: #dde1db;
   --red: #b3211b;
-  --red-wash: #f6e0da;
+  --red-wash: #f8e3de;
   --green: #2c5c45;
-  --green-wash: #dde9df;
+  --green-wash: #e1ece3;
+  --forest: #15342a;
+  --forest-deep: #0d241c;
+  --forest-text: #dfe9e2;
+  --forest-quiet: #a9bfb2;
+  --mint: #c9ebd2;
   --focus: #1f4e8c;
 
   --serif: var(--font-newsreader), Georgia, serif;
@@ -27,6 +35,7 @@
   --text-xl: 1.6875rem;
   --text-2xl: 2.125rem;
   --text-3xl: clamp(2.25rem, 5vw, 3.375rem);
+  --text-4xl: clamp(2.5rem, 5.2vw, 4.125rem);
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -43,5 +52,8 @@
   --fast: 160ms;
   --slow: 300ms;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --sheet-shadow: 0 1px 0 #fff inset, 0 1px 2px rgb(27 33 41 / 0.14), 0 10px 24px -16px rgb(27 33 41 / 0.4);
+  --radius-sm: 10px;
+  --radius: 18px;
+  --radius-lg: 28px;
+  --sheet-shadow: 0 0 0 1px rgb(20 25 29 / 0.06), 0 2px 4px rgb(20 25 29 / 0.04), 0 18px 40px -24px rgb(20 25 29 / 0.35);
 }

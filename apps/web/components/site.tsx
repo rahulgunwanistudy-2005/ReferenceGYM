@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PRACTICE_ID } from "@/lib/data";
 import styles from "./site.module.css";
 import { DeleteMark } from "./marks";
 
@@ -22,6 +23,9 @@ export function SiteHeader() {
           </Link>
         ))}
       </nav>
+      <Link href={`/papers/${PRACTICE_ID}`} className={`button ${styles.cta}`}>
+        Start practice paper
+      </Link>
     </header>
   );
 }

@@ -28,10 +28,10 @@ main {
 h1,
 h2,
 h3 {
-  font-family: var(--serif);
-  font-weight: 500;
-  line-height: 1.15;
-  letter-spacing: -0.012em;
+  font-family: var(--sans);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
   margin: 0;
   text-wrap: balance;
 }
@@ -100,7 +100,7 @@ table {
   min-height: 2.875rem;
   padding: 0 1.25rem;
   border: 1.5px solid var(--ink);
-  border-radius: 3px;
+  border-radius: 999px;
   background: var(--ink);
   color: var(--paper);
   font-weight: 600;
@@ -110,16 +110,18 @@ table {
 }
 
 .button:hover {
-  background: #333c47;
+  background: var(--ink-soft);
 }
 
 .button[data-quiet] {
-  background: transparent;
+  border-color: var(--desk-deep);
+  background: var(--paper);
   color: var(--ink);
 }
 
 .button[data-quiet]:hover {
-  background: rgb(27 33 41 / 0.08);
+  border-color: var(--ink);
+  background: var(--paper);
 }
 
 .button:disabled {
@@ -161,7 +163,26 @@ table {
 
 .sheet {
   background: var(--paper);
+  color: var(--ink);
+  border-radius: var(--radius);
   box-shadow: var(--sheet-shadow);
+}
+
+.card {
+  padding: var(--space-5);
+  border: 1px solid var(--desk-deep);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+/* The forest-green panel the product sits on, lit from the top left. */
+.stage {
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(120% 80% at 12% 0%, rgb(201 235 210 / 0.22), transparent 60%),
+    radial-gradient(90% 70% at 100% 100%, rgb(13 36 28 / 0.9), transparent 70%),
+    var(--forest);
+  color: var(--forest-text);
 }
 
 .cite {

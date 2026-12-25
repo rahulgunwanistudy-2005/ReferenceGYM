@@ -17,6 +17,7 @@
   overflow-y: auto;
   padding: var(--space-5);
   border-top: 3px solid var(--red);
+  border-radius: var(--radius);
   background: var(--paper);
   box-shadow: var(--sheet-shadow);
   font-size: var(--text-sm);

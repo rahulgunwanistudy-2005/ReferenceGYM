@@ -102,8 +102,8 @@
 
 .score span {
   color: var(--ink);
-  font: 500 clamp(4.5rem, 11vw, 7rem) / 0.9 var(--serif);
-  letter-spacing: -0.03em;
+  font: 600 clamp(4.5rem, 11vw, 7rem) / 0.9 var(--sans);
+  letter-spacing: -0.05em;
 }
 
 .headline {
@@ -288,6 +288,7 @@
 
 .next {
   padding: var(--space-5);
+  border-radius: var(--radius);
   background: var(--paper);
   box-shadow: var(--sheet-shadow);
 }
