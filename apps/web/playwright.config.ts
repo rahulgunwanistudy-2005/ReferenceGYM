@@ -1,6 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const ci = !!process.env.CI;
+// BASE_URL points the tests at a deployed site instead of starting local servers.
+const live = process.env.BASE_URL;
 
 export default defineConfig({
   testDir: "e2e",
@@ -8,7 +10,7 @@ export default defineConfig({
   retries: ci ? 1 : 0,
   reporter: ci ? "github" : "list",
   use: {
-    baseURL: "http://localhost:3000",
+    baseURL: live ?? "http://localhost:3000",
     // Locally, use the Chrome already installed; CI installs Playwright's Chromium.
     channel: ci ? undefined : "chrome",
     trace: "retain-on-failure",
@@ -17,7 +19,7 @@ export default defineConfig({
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
     { name: "phone", use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } } },
   ],
-  webServer: [
+  webServer: live ? undefined : [
     {
       command: ".venv/bin/uvicorn app.main:app --port 8000",
       cwd: "../../services/api",
