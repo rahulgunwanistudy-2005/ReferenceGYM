@@ -6,9 +6,9 @@ Checked on Dec 3, 2026 against provider documentation; re-checked Dec 10.
 
 | Use | Model id | Provider |
 | --- | --- | --- |
-| Judge, first choice | `gemini-4-hydrogen` | Google Gemini API |
-| Judge, first fallback | `openai/gpt-oss-120b` | Groq |
-| Judge, second fallback | `google/gemma-4-31b-it:free` | OpenRouter |
+| Judge on the live site (only key set) | `openai/gpt-oss-120b` | Groq |
+| Judge, supported in the default chain | `gemini-4-hydrogen` | Google Gemini API |
+| Judge, supported in the default chain | `google/gemma-4-31b-it:free` | OpenRouter |
 | Blind AI reviewers | Any of the above | |
 | Optional | Any model on Mistral, a local Ollama, any OpenAI-compatible URL, or `claude-opus-5-5` (paid) | |
 

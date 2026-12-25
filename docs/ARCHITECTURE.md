@@ -12,7 +12,7 @@ flowchart LR
   API --> Queue[Postgres job queue]
   Queue --> Match[Stage 1: local matcher]
   Match -- sure --> Score[Score and coach]
-  Match -- unsure --> Judge[Stage 2: AI judge<br/>Gemini → Groq → OpenRouter<br/>must quote or abstain]
+  Match -- unsure --> Judge[Stage 2: AI judge<br/>chain in JUDGE_MODELS; live: Groq<br/>must quote or abstain]
   Judge -- decided --> Score
   Judge -- unsure --> Human[Needs a human look]
   Score --> DB[(Postgres)]

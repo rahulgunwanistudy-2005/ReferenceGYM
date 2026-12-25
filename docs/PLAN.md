@@ -14,7 +14,7 @@ Deadline: the Devpost header says **Dec 25, 2026, 5:00 pm EST**; the body text s
 | Grader: matcher, judge chain, abstention, override, anti-gaming | Done. The judge needs any one free key (Gemini, Groq, OpenRouter, Mistral) or a local Ollama |
 | API, worker, Postgres queue, live progress | Done |
 | Site: landing, papers, desk, scorecard, red pen, you and the AI, progress, proof, limits, labelling | Done |
-| Tests and gates: ruff, mypy strict, pytest (96% engine coverage), eslint, tsc, vitest, Playwright with axe, audits | Done, in CI |
+| Tests and gates: ruff, mypy strict, pytest (85% coverage floor), eslint, tsc, vitest, Playwright with axe, audits | Done, in CI |
 | Lighthouse, mobile, on a local production build | 100 for performance, accessibility and best practices on the landing page, paper list, reader and proof page |
 | Evaluation: injection validity, simulated reviews, adversarial, performance | Done, published on /proof |
 | Devpost text, video script, screenshots, GIF | Written; links and recording to add |

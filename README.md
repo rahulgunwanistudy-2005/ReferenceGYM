@@ -11,6 +11,30 @@ Referee Gym seeds provable flaws into real papers and grades your peer review ag
 3. Choose **Submit review** and watch it being graded.
 4. Read your scorecard, then choose **Show me every change**: the red pen walks through each planted flaw, writes the authors' original words back in, and shows how code proved the flaw is real.
 
+## For judges
+
+**Referee Gym**: peer review practice with a provable answer key. Live: https://referee-gym.vercel.app (no sign-up).
+
+**60-second test**
+1. Open https://referee-gym.vercel.app and press **Start practice paper**. (Free-tier API: the first request can take about a minute to wake.)
+2. Press **Load a sample review**, then **Submit review**. Grading takes a few seconds.
+3. You see the scorecard: the sample review scores 51 out of 100, flaw by flaw.
+4. Press **Show me every change**, then **Start the red pen**: each planted flaw struck out, the authors' words written back, and "How code proved it".
+5. Open [/proof](https://referee-gym.vercel.app/proof) for the evaluation and [/limits](https://referee-gym.vercel.app/limits) for what it cannot do.
+
+No credentials needed.
+
+| Criterion | Where to see it |
+|---|---|
+| Innovation & Creativity | Flaws are planted by rules and proven by code, so a review is graded against a certain answer key: `services/api/engine/operators/base.py:77` (operator interface), `services/api/engine/builder.py:107` (`prove_all`), `:156` (build) |
+| Technical Execution & Complexity | Two-stage grader: matcher `services/api/engine/grader/matcher.py:1` (weights `matcher.json`), stage one `engine/grader/pipeline.py:129`, judge hand-off `:203`, "needs a human look" `:206-208`; live progress over SSE `services/api/app/routes/reviews.py:90`; skill model `engine/skill.py:10-17`; 191 tests in `services/api/tests/`, 85% coverage floor `services/api/pyproject.toml:70` |
+| Design & User Experience | One path from paper to red pen, no sign-up: `apps/web/app/reviews/[id]/reveal/page.tsx` (red pen), `apps/web/app/reviews/[id]/ai/page.tsx` (you vs AI); the judge path is tested end to end in `apps/web/e2e/judge-path.spec.ts:13-33` |
+| Presentation & Impact | Live site, video, `/proof` (`apps/web/app/proof/page.tsx`) with numbers read from `eval/results/*.json`; deployable with `make setup` / `make dev` (README) |
+| AI Integration and Responsible Use | Groq `openai/gpt-oss-120b` is called at `services/api/engine/llm/providers.py:145` for close calls only; it must quote the review or abstain (`engine/grader/judge.py:86-106`, quote check `:100-103`); anti-gaming `pipeline.py:46`, `:84`, `engine/grader/sanitize.py`; daily call cap and cache `services/api/app/llm.py:38-48`; anonymous sessions `services/api/app/models.py:28`; limits in `docs/LIMITATIONS.md` and `docs/MODEL_CARD.md` |
+| Evaluation | `eval/results/injection_validity.json` (155 of 155 proven, 0 false fires), `simulated_reviews.json` (87.0% decided without AI, 97.3% accurate when decided; matcher only, the AI judge's own accuracy is not yet measured), `adversarial.json`, `ai_baseline.json`, `performance.json`; rerun with `make eval` |
+
+**AI providers:** the live judge is Groq `openai/gpt-oss-120b` only. Gemini, OpenRouter, Mistral, Ollama and Claude are supported in `services/api/engine/llm/providers.py` but have no key on the live API.
+
 ## Why
 
 - **Few reviewers are ever trained.** In a survey of biomedical researchers, 144 of 171 (84%) had no formal training in peer review, and 111 of 147 said training was hard to find or reach ([PLOS ONE, 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10337866/)).
@@ -23,7 +47,7 @@ Reviewing is learned by doing it, and programmes such as the [ICSE 2026 Shadow P
 
 - **34 real papers**, all CC BY, from psychology, public health, medicine, education and nursing. Each page is watermarked, names the authors and links to the published article.
 - **Ten kinds of planted flaw**, all made by rules, never by a model. An edit is kept only if an oracle proves it in the finished paper.
-- **A grader that admits doubt.** A small local model decides most verdicts. Close calls go to an AI judge, which must quote the review word for word. The judge is a chain of free tiers: Gemini, then Groq, then OpenRouter, so one rate limit doesn't stop grading. When neither is sure, the flaw is marked “needs a human look”, left out of the score, and the student settles it.
+- **A grader that admits doubt.** A small local model decides most verdicts. Close calls go to an AI judge, which must quote the review word for word. The live judge is Groq's free tier (`openai/gpt-oss-120b`); Gemini, OpenRouter, Mistral, Ollama and Claude are supported in code and can be chained so one rate limit doesn't stop grading. When neither is sure, the flaw is marked “needs a human look”, left out of the score, and the student settles it.
 - **A skill model** rates you per flaw class and picks the paper that trains your weakest one.
 
 More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
@@ -93,7 +117,7 @@ The site runs on http://localhost:3000 and the API on http://localhost:8000. Eve
 
 ## Built with
 
-- **Google Gemini** (`gemini-4-hydrogen`) is the first choice for the AI judge and the blind AI reviewer. When its free tier is rate limited, the judge moves on to Groq (`openai/gpt-oss-120b`) and OpenRouter's free models; any OpenAI-compatible server, a local Ollama included, can be added in `JUDGE_MODELS`. The grader works with none of them, and every call is cached and capped per day.
+- **Groq** (`openai/gpt-oss-120b`) is the AI judge on the live site, and the only provider with a key there. Google Gemini, OpenRouter's free models, Mistral, Claude and any OpenAI-compatible server, a local Ollama included, are supported in `JUDGE_MODELS` and are tried in order when set. The grader works with none of them, and every call is cached and capped per day.
 - **Adaption:** `make adaption` exports the grader's training pairs in JSONL for training a custom matcher there. That model has not been trained yet.
 
 ## Licence

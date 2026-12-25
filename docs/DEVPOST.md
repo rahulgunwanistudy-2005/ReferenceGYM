@@ -38,7 +38,7 @@ Practising is hard because there is normally no answer key. We make one.
 ## How we use AI
 
 - **A trained matcher** (logistic regression on eight features) decides whether a comment names a planted flaw. It runs in milliseconds, costs nothing, and handles most verdicts alone.
-- **An AI judge** gets only the close calls. It must quote the student's own words to give credit, and a quote that isn't in the review counts as no answer. It is a chain of free tiers: Google Gemini (`gemini-4-hydrogen`), then Groq (`openai/gpt-oss-120b`), then OpenRouter (`google/gemma-4-31b-it:free`), or a local model through Ollama. One rate limit doesn't stop grading.
+- **An AI judge** gets only the close calls. It must quote the student's own words to give credit, and a quote that isn't in the review counts as no answer. On the live site it is Groq's free tier (`openai/gpt-oss-120b`). Gemini, OpenRouter, Mistral, Ollama and Claude are supported in code and can be chained so one rate limit doesn't stop grading, but have no key on the live API.
 - **Abstaining is a feature.** When neither is sure, the flaw is marked "needs a human look", left out of the score, and settled by the student.
 - **AI never writes the answer key.** All ten flaw types are made by rules and proven by code.
 
@@ -46,7 +46,7 @@ Practising is hard because there is normally no answer key. We make one.
 
 Next.js 16 and React 19 for the site, with all 34 papers prerendered. FastAPI, SQLAlchemy and Postgres for the API, with a job queue in Postgres and live progress over server-sent events. A pure-Python engine for parsing, seeding, proving and grading.
 
-The checks run in CI on every push: strict typing, 191 Python tests with 96% coverage of the engine, unit tests for the site, and the whole judge path in a real browser on desktop and phone with accessibility checks.
+The checks run in CI on every push: strict typing, 191 Python tests with an 85% coverage floor, unit tests for the site, and the whole judge path in a real browser on desktop and phone with accessibility checks.
 
 ## What we measured
 
@@ -86,7 +86,7 @@ An agreement study with two human markers, a pilot with students, and a mode whe
 
 ## Built with
 
-python, fastapi, postgresql, sqlalchemy, numpy, typescript, next.js, react, playwright, google-gemini, groq, openrouter, ollama, render, vercel
+python, fastapi, postgresql, sqlalchemy, numpy, typescript, next.js, react, playwright, groq, render, vercel
 
 Trim this list to the services the deployed version really uses.
 
