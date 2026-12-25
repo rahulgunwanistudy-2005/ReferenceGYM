@@ -26,9 +26,9 @@ Deadline: the Devpost header says **Dec 25, 2026, 5:00 pm EST**; the body text s
 
 ## Before Dec 25, 5:00 pm EST
 
-1. Deploy, then run the judge path against the live site.
+1. ~~Deploy, then run the judge path against the live site.~~ Done Dec 25: https://referee-gym.vercel.app, judge path 3 of 3 passed.
 2. Record the video from [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md).
-3. Fill in the links in [DEVPOST.md](DEVPOST.md) and submit.
+3. Fill in the video link in [DEVPOST.md](DEVPOST.md) and submit.
 
 ## Decisions that differ from the brief
 

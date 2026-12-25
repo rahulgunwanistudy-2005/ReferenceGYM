@@ -12,7 +12,7 @@ Referee Gym seeds provable flaws into real papers and grades your peer review ag
 
 ## Links
 
-- Live demo: **[ADD site URL]**. No sign-up. Choose **Start practice paper**, then **Load a sample review** to see the whole loop in a minute.
+- Live demo: **https://referee-gym.vercel.app**. No sign-up. Choose **Start practice paper**, then **Load a sample review** to see the whole loop in a minute.
 - Source code: https://github.com/rahulgunwanistudy-2005/ReferenceGYM
 - Video: **[ADD video URL]**
 

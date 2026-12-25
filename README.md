@@ -6,7 +6,7 @@ Referee Gym seeds provable flaws into real papers and grades your peer review ag
 
 ## Try it in a minute
 
-1. Open the site and choose **Start practice paper**. No sign-up.
+1. Open [referee-gym.vercel.app](https://referee-gym.vercel.app) and choose **Start practice paper**. No sign-up.
 2. Select a sentence and press <kbd>C</kbd> to comment on it, or choose **Load a sample review**.
 3. Choose **Submit review** and watch it being graded.
 4. Read your scorecard, then choose **Show me every change**: the red pen walks through each planted flaw, writes the authors' original words back in, and shows how code proved the flaw is real.
@@ -88,6 +88,7 @@ The site runs on http://localhost:3000 and the API on http://localhost:8000. Eve
 - **API and database:** Render, from [`render.yaml`](render.yaml), both on the free plan. Set `WEB_ORIGIN` and at least one of `GEMINI_API_KEY`, `GROQ_API_KEY` or `OPENROUTER_API_KEY` in the dashboard.
 - **Site:** Vercel, root directory `apps/web`. Set `API_URL` to the Render URL and `NEXT_PUBLIC_SITE_URL` to the site's own URL.
 - **Database:** the blueprint creates a free Render Postgres, which expires after 30 days. Any other Postgres works through `DATABASE_URL`; migrations run on start-up.
+- **Checking a deployment:** `BASE_URL=https://referee-gym.vercel.app pnpm e2e --project=desktop` runs the browser tests against the live site instead of local servers.
 - **Cold starts:** Render's free servers sleep after 15 idle minutes and take about a minute to wake. Every page asks the API to wake as soon as it opens, and the review desk says so if it is still starting.
 
 ## Built with
