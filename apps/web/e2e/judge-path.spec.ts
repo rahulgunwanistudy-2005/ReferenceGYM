@@ -13,7 +13,7 @@ async function accessible(page: Page) {
 test("a judge reaches the red pen in under a minute without signing up", async ({ page, isMobile }) => {
   await page.goto("/");
   await accessible(page);
-  await page.getByRole("link", { name: "Start practice paper" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Start practice paper" }).click();
 
   await expect(page.getByRole("note")).toContainText("DELIBERATELY INSERTED ERRORS");
   if (isMobile) await page.getByRole("button", { name: /Your review/ }).click();

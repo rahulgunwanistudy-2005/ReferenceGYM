@@ -14,7 +14,7 @@ test("capture the judge path", async ({ page }) => {
   await page.goto("/");
   await shot("1-landing");
 
-  await page.getByRole("link", { name: "Start practice paper" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Start practice paper" }).click();
   await page.getByRole("button", { name: "Load a sample review" }).click();
   await shot("2-review-desk");
 

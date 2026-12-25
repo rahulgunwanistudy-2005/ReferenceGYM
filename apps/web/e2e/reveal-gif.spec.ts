@@ -13,7 +13,7 @@ test.use({ viewport: { width: 1280, height: 760 } });
 test("record the red pen", async ({ page }, info) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await page.getByRole("link", { name: "Start practice paper" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Start practice paper" }).click();
   await page.getByRole("button", { name: "Load a sample review" }).click();
   await page.getByRole("button", { name: "Submit review" }).click();
   await page.getByRole("link", { name: "Show me every change" }).click({ timeout: 30_000 });
