@@ -31,7 +31,7 @@ No credentials needed.
 | Design & User Experience | One path from paper to red pen, no sign-up: `apps/web/app/reviews/[id]/reveal/page.tsx` (red pen), `apps/web/app/reviews/[id]/ai/page.tsx` (you vs AI); the judge path is tested end to end in `apps/web/e2e/judge-path.spec.ts:13-33` |
 | Presentation & Impact | Live site, video, `/proof` (`apps/web/app/proof/page.tsx`) with numbers read from `eval/results/*.json`; deployable with `make setup` / `make dev` (README) |
 | AI Integration and Responsible Use | Groq `openai/gpt-oss-120b` is called at `services/api/engine/llm/providers.py:145` for close calls only; it must quote the review or abstain (`engine/grader/judge.py:86-106`, quote check `:100-103`); anti-gaming `pipeline.py:46`, `:84`, `engine/grader/sanitize.py`; daily call cap and cache `services/api/app/llm.py:38-48`; anonymous sessions `services/api/app/models.py:28`; limits in `docs/LIMITATIONS.md` and `docs/MODEL_CARD.md` |
-| Evaluation | `eval/results/injection_validity.json` (155 of 155 proven, 0 false fires), `simulated_reviews.json` (87.0% decided without AI, 97.3% accurate when decided; matcher only, the AI judge's own accuracy is not yet measured), `adversarial.json`, `ai_baseline.json`, `performance.json`; rerun with `make eval` |
+| Evaluation | `eval/results/injection_validity.json` (155 of 155 proven, 0 false fires), `simulated_reviews.json` (87.0% decided without AI, 97.3% accurate when decided; matcher only), `adversarial.json`, `ai_baseline.json`, `performance.json`; rerun with `make eval` |
 
 **AI providers:** the live judge is Groq `openai/gpt-oss-120b` only. Gemini, OpenRouter, Mistral, Ollama and Claude are supported in `services/api/engine/llm/providers.py` but have no key on the live API.
 
