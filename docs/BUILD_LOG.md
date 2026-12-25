@@ -35,3 +35,9 @@ What was built when, and what changed on the way. The commit history has the det
 - Checked every cited statistic against its source. Devpost text, video script and a GIF of the red pen.
 - Ran the first blind AI reviewer, a 3-billion-parameter model on a laptop, over all 34 papers. Reading its credited verdicts one by one showed that all 6 "caught" were wrong. Four shared words counted as quoting the flawed sentence, and a comment about one passage could be credited for a flaw in another. A catch now has to be tied to its flaw, or it goes to the judge or a person. The AI's credited catches fell from 6 to 1, while the simulated reviews barely moved (87.4% to 87.0% decided, 97.3% accurate both times).
 - Tried adding harder negatives to the training comments as well. They cost most of the correct partial verdicts and fixed nothing more, so they were left out.
+
+## Dec 25: live, and a second look at the design
+
+- Deployed: the API and its database on Render, the site on Vercel. The judge path passed against the live site on desktop and phone.
+- The first design read as flat: one grey-green everywhere and little hierarchy. It now uses a cool off-white page, white cards and a forest-green stage that the live abstract and the proof figures sit on. Headings and interface text moved to the sans; papers keep their serif, so the document still reads as the real thing inside the tool. Red still means a planted flaw and nothing else.
+- The new home page shows four proof figures, read from the eval results rather than typed in. Lighthouse: 99 to 100 on every category for the home and paper pages; the accessibility checks in the browser tests still pass.
